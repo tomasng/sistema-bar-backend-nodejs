@@ -5,6 +5,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { DatabaseSync } = require('node:sqlite');
 const nodemailer = require('nodemailer');
+const { number } = require('zod');
 
 const app = express();
 
@@ -179,3 +180,149 @@ function verificarToken(req, res, next) {
 
 
 // 5. Ruta Principal (Frontend del Marketplace)
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'ecommerce_fullstack.html'));
+});
+
+
+// 6. POST /api/registro - Crear usuario COMPRADOR o VENDEDOR y enviar Email de Bienvenida
+app.post('/api/registro', async (req, res) => {
+    const { nombre, email, password, rol } = req.body;
+    if (!nombre || !email || !password || !['COMPRADOR', 'VENDEDOR'].includes(rol)) {
+        return res.status(400).json({
+            error: 'Completá nombre, email, contraseña y rol (COMPRADOR o VENDEDOR).'
+
+        })
+    }
+    const existe = db.prepare('SELECT id FROM usuarios WHERE nombre = ? OR email = ?').get(nombre, email);
+    if (existe) {
+        return res.status(409).json({ error: 'Ese nombre de usuario o correo ya está registrado.' });
+
+    }
+    const hash = await bcrypt.hash(password, 10);
+    const info = db.prepare(
+        'INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?,?,?,?)'
+    ).run(nombre, email, hash, rol);
+
+    // Enviamos el correo de bienvenida al nuevo usuario
+    const linkCorreo = await enviarCorreoBienvenida(nombre, email, rol);
+
+    const token = jwt.sign({ id: info.lastInsertRowid, nombre, email, rol }, JWT_SECRET, { expiresIn: '4h' });
+    res.status(201).json({
+        mensaje: `¡Bienvenido/a ${nombre} (${rol})! Se envió un correo de bienvenida a ${email}.`,
+        linkCorreo,
+        token,
+        usuario: { id: info.lastInsertRowid, nombre, email, rol }
+    });
+});
+
+
+
+// 7. POST /api/login - Iniciar sesión (con nombre o email)
+app.post('/api/login', async (req, res) => {
+    const { nombre, password } = req.body;
+    const user = db.prepare('SELECT * FROM usuarios WHERE nombre = ? OR email = ?').get(nombre, nombre);
+    if (!user) {
+        return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+    }
+    const coincide = await bcrypt.compare(password, user.password_hash);
+    if (!coincide) {
+        return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+    }
+    const token = jwt.sign({ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol }, JWT_SECRET, { expiresIn: '4h' });
+    res.json({
+        mensaje: `Sesión iniciada como ${user.nombre} (${user.rol})`,
+        token,
+        usuario: { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol }
+    });
+});
+
+
+// 8. GET /api/productos - Listar catálogo con vendedor, promedio de estrellas, consultas y reseñas
+
+app.get('/api/productos', (req, res) => {
+    const productos = db.prepare(`
+    SELECT productos.*, usuarios.nombre AS vendedor_nombre
+    FROM productos
+    INNER JOIN usuarios ON productos.vendedor_id = usuarios.id
+    ORDER BY productos.id DESC
+  `).all();
+
+    const catalogo = productos.map(p => {
+        const consultas = db.prepare('SELECT * FROM consultas WHERE producto_id = ? ORDER BY id DESC').all(p.id);
+        const resenas = db.prepare(`
+      SELECT resenas.*, usuarios.nombre AS comprador_nombre
+      FROM resenas
+      INNER JOIN usuarios ON resenas.comprador_id = usuarios.id
+      WHERE resenas.producto_id = ?
+      ORDER BY resenas.id DESC
+    `).all(p.id);
+
+        const promedio = resenas.length > 0
+            ? (resenas.reduce((acc, r) => acc + r.puntuacion, 0) / resenas.length).toFixed(1)
+            : null;
+        return { ...p, promedio_estrellas: promedio, consultas, resenas };
+    });
+
+    res.json(catalogo);
+});
+
+
+// 9. POST /api/productos - Publicar producto con imagen (Solo VENDEDOR)
+app.post('/api/productos', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: 'Solo los usuarios con rol VENDEDOR pueden publicar productos.' });
+    }
+
+    const { nombre, descripcion, precio, stock, imagen } = req.body;
+    if (!nombre || !descripcion || !precio || !stock || !imagen) {
+        return res.status(403).json({ error: 'Completá todos los datos del producto y cargá su imagen.' });
+    }
+    db.prepare(`
+    INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, imagen)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(req.usuario.id, nombre, descripcion, Number(precio), Number(stock), imagen);
+
+    res.status(201).json({ mensaje: `¡Producto "${nombre}" publicado con éxito en la tienda!` });
+
+});
+
+
+// 10. POST /api/comprar - Comprar con Tarjeta de Crédito, Débito o Transferencia
+app.post('/api/comprar', verificarToken, (req, res) => {
+    const { producto_id, cantidad, metodo_pago, cuotas } = req.body;
+    const cant = Number(cantidad) || 1;
+    const cantCuotas = metodo_pago == 'CREDITO' ? (Number(cuotas) || 1) : 1;
+
+    if (!producto_id || !['CREDITO', 'DEVITO', 'TRANSFERENCIA'].includes(metodo_pago)) {
+        return res.status(400).json({ error: 'Seleccioná un producto y un método de pago válido (CREDITO, DEBITO o TRANSFERENCIA).' });
+
+    }
+
+    const producto = db.prepare('SELECT * FROM productos WHERE id = ?').get(producto_id);
+    if (!producto) {
+        return res.status(404).json({ error: 'El producto no existe.' });
+
+    }
+    if (producto.stock < cant) {
+        return res.status(400).json({ error: `Stock insuficiente. Solo quedan ${producto.stock} unidades.` });
+    }
+
+    const totalPagado = producto.precio * cant;
+    const valorCuota = Math.round(totalPagado / cantCuotas);
+
+    // Descontar stock y registrar la compra
+    db.prepare('UPDATE productos SET stock = stock - ? WHERE id = ?').run(cant, producto_id);
+    db.prepare(`
+        INSERT INTO compras (comprador_id, producto_id, cantidad, metodo_pago, cuotas, totag    ado)
+        VALUES (?, ?, ?, ?, ?, ?)
+    `).run(req.usuarios.id, producto_id, cant, metodo_pago, cantCuotas, totalPagado);
+
+    const detallePagado = metodo_pago === 'CREDITO'
+        ? `Tarjeta de Crédito en ${cantCuotas} cuota(s) de $${valorCuota}`
+        : (metodo_pago === 'DEBITO' ? 'Tarjeta de Débito (1 pago)' : 'Transferencia Bancaria');
+
+    res.status(201).json({
+        mensaje: `¡Compra exitosa de ${cant}x "${producto.nombre}" por $${totalPagado} con ${detallePago}! Ya estás habilitado para puntuar este producto.`
+    });
+});

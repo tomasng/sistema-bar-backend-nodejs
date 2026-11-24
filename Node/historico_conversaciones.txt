@@ -458,3 +458,34 @@
      `POST /api/productos`) y luego el **Bloque 3** (Compras, Consultas y Reseñas).
 
 ================================================================================
+
+[24/11/2026 - Proyecto Final 3: Bloque 2 Completo y Ruta de Compras con Tarjetas en app27]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Escribió la segunda mitad del Bloque 2 (líneas 181 a 287: `GET /`,
+     `POST /api/registro`, `POST /api/login`, `GET /api/productos` y `POST /api/productos`)
+     y pidió revisar errores (`listo corregimos errores`).
+   - Mr Charly: Revisó las líneas 181 a 287 e identificó 5 detalles puntuales:
+     * Línea 183: `'ecomerce_fullstack.html'` -> `'ecommerce_fullstack.html'`
+     * Línea 190: `!['COMPRADOR', 'VENDEDOR'].includes(rol)`
+     * Línea 191: `.join({` -> `.json({`
+     * Línea 202: `devNull.prepare(` -> `db.prepare(`
+     * Línea 283: `req.usuarios.id` -> `req.usuario.id`
+   - Usuario: Corrigió los 5 puntos del Bloque 2, dejándolo 100% limpio, y avanzó con
+     el **Bloque 3** escribiendo la ruta `POST /api/comprar` (líneas 291 a 328).
+
+2. Archivos Actualizados en la Sesión:
+   - Node/app27_proyecto_ecommerce.js: Bloque 2 completado y verificado (hasta línea 288)
+     y ruta `POST /api/comprar` agregada (líneas 291 a 328).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Al retomar en `Node/app27_proyecto_ecommerce.js`:
+     * Corregir 4 detalles en `POST /api/comprar`: línea 297 (`'DEVITO'` -> `'DEBITO'`),
+       línea 317 (`totag    ado` -> `total_pagado`), línea 319 (`req.usuarios.id` -> `req.usuario.id`)
+       y línea 321 (`const detallePagado` -> `const detallePago`).
+     * Completar el resto del **Bloque 3** (`POST /api/consultas`, `PUT /api/consultas/:id/responder`,
+       `POST /api/resenas` y arranque del servidor en puerto `3003`) y crear el Frontend
+       `Node/ecommerce_fullstack.html`.
+
+================================================================================

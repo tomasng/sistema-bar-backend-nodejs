@@ -1120,3 +1120,21 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      según el rol (`COMPRADOR` o `VENDEDOR`) y devuelve un enlace real de vista previa
      mediante `nodemailer.getTestMessageUrl(info)`.
 
+4. Registro/Login Dual (`COMPRADOR` y `VENDEDOR`) y Catálogo Enriquecido (Bloque 2 de `app27`):
+   - `POST /api/registro`: Valida con `!['COMPRADOR', 'VENDEDOR'].includes(rol)`,
+     verifica unicidad de `nombre` o `email`, encripta con `bcrypt.hash`, dispara
+     `enviarCorreoBienvenida()` y emite el token JWT.
+   - `POST /api/login`: Permite iniciar sesión tanto con `nombre` como con `email`
+     usando `SELECT * FROM usuarios WHERE nombre = ? OR email = ?`.
+   - `GET /api/productos`: Combina `productos` con `usuarios` (`INNER JOIN`) y enriquece
+     cada producto con sus `consultas`, sus `resenas` y el cálculo dinámico de
+     `promedio_estrellas` con `.reduce()`.
+   - `POST /api/productos`: Verifica `req.usuario.rol === 'VENDEDOR'` antes de permitir
+     publicar un nuevo producto con su imagen.
+
+5. Pasarela de Compras con Tarjeta de Crédito (Cuotas), Débito o Transferencia (`POST /api/comprar`):
+   - Calcula `totalPagado = producto.precio * cant` y el valor de cada cuota
+     (`Math.round(totalPagado / cantCuotas)`).
+   - Descuenta el stock (`UPDATE productos SET stock = stock - ? WHERE id = ?`) y
+     registra la operación en `compras`, habilitando al comprador para calificar el producto.
+
