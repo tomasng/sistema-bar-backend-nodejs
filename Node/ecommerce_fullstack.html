@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛒 Marketplace Full-Stack - Proyecto Final 3</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --accent: #f59e0b;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* MENU DE NAVEGACION */
+    nav {
+      background: #1e293b;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .nav-btn-staff {
+      display: none; /* 🔒 OCULTO PARA CLIENTES: Solo visible si rol === 'VENDEDOR' */
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .user-status {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .role-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .role-badge.VENDEDOR { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+    .role-badge.COMPRADOR { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 16px; flex: 1; width: 100%; }
+
+    .alerta-global {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: none;
+      font-weight: 600;
+    }
+    .alerta-global.ok { display: block; background: rgba(16, 185, 129, 0.18); border: 1px solid var(--green); color: #6ee7b7; }
+    .alerta-global.err { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid var(--red); color: #fca5a5; }
+    .alerta-global a { color: var(--accent); text-decoration: underline; margin-left: 8px; }
+
+    /* SECCIONES */
+    .seccion { display: none; }
+    .seccion.visible { display: block; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel h2 { margin-top: 0; color: var(--accent); font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; margin: 10px 0 4px; font-size: 0.85rem; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-accent { background: var(--accent); color: #0f172a; width: 100%; margin-top: 14px; }
+    .btn-green { background: var(--green); color: #0f172a; }
+    .btn-blue { background: var(--blue); color: #0f172a; }
+
+    /* CATALOGO DE PRODUCTOS */
+    .catalogo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 600px) { .catalogo-grid { grid-template-columns: 1fr; } }
+
+    .prod-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .prod-top {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (max-width: 520px) { .prod-top { grid-template-columns: 1fr; } }
+    .prod-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .prod-title { margin: 0 0 6px; font-size: 1.2rem; color: var(--text); }
+    .prod-price { font-size: 1.45rem; font-weight: 800; color: var(--green); margin: 6px 0; }
+    .prod-meta { font-size: 0.83rem; color: var(--muted); margin-bottom: 8px; }
+    .stars-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid #f59e0b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .compra-box {
+      background: #0f172a;
+      margin: 0 16px 14px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .compra-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 110px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .tabs-box {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.55);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .tabs-box { grid-template-columns: 1fr; } }
+    .sub-box {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .sub-box h4 { margin: 0 0 8px; color: var(--blue); font-size: 0.92rem; }
+    .item-lista {
+      font-size: 0.83rem;
+      border-bottom: 1px solid #1e293b;
+      padding: 6px 0;
+    }
+    .item-lista:last-child { border-bottom: none; }
+    .respuesta-vendedor {
+      color: #6ee7b7;
+      margin-top: 3px;
+      padding-left: 8px;
+      border-left: 2px solid var(--green);
+    }
+    .preview-img {
+      margin-top: 10px;
+      max-height: 160px;
+      border-radius: 10px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+    footer {
+      text-align: center;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: 30px;
+    }
+    footer a {
+      color: #64748b;
+      text-decoration: none;
+      margin-left: 12px;
+    }
+    footer a:hover { color: var(--accent); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE MENU SUPERIOR -->
+  <nav>
+    <div class="brand">🛒 Marketplace Full-Stack</div>
+    <div class="nav-links">
+      <button class="nav-btn active" id="tab-tienda" onclick="cambiarSeccion('tienda')">🏪 Tienda &amp; Productos</button>
+      <!-- 🔒 ESTE BOTON SOLO APARECE CUANDO INICIA SESION UN VENDEDOR / DUEÑO -->
+      <button class="nav-btn nav-btn-staff" id="tab-publicar" onclick="cambiarSeccion('publicar')">🔐 Panel Privado Vendedor / Dueño</button>
+      <button class="nav-btn" id="tab-cuenta" onclick="cambiarSeccion('cuenta')">👤 Mi Cuenta (Clientes)</button>
+    </div>
+    <div class="user-status" id="estadoUsuario">
+      <span>Sin sesión iniciada</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="alertaGlobal" class="alerta-global"></div>
+
+    <!-- SECCION 1: TIENDA Y CATALOGO -->
+    <div id="sec-tienda" class="seccion visible">
+      <div id="contenedorProductos" class="catalogo-grid"></div>
+    </div>
+
+    <!-- SECCION 2: PANEL PRIVADO DEL DUEÑO / VENDEDOR (OCULTO A COMPRADORES) -->
+    <div id="sec-publicar" class="seccion">
+      <div class="grid-2">
+        <!-- COLUMNA 1: PUBLICAR PRODUCTO CON FOTO -->
+        <div class="panel">
+          <h2>📸 1. Publicar Nuevo Producto para la Venta</h2>
+          <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0;">
+            Subí una foto real desde tu computadora o celular para agregar un producto al catálogo.
+          </p>
+
+          <label>Nombre del Producto</label>
+          <input type="text" id="prod_nombre" placeholder="Ej: Auriculares Bluetooth Noise Cancelling" />
+
+          <label>Descripción Detallada</label>
+          <textarea id="prod_desc" rows="3" placeholder="Detalles, garantía, características..."></textarea>
+
+          <div class="grid-2">
+            <div>
+              <label>Precio ($)</label>
+              <input type="number" id="prod_precio" placeholder="Ej: 35000" />
+            </div>
+            <div>
+              <label>Stock Disponible</label>
+              <input type="number" id="prod_stock" value="10" />
+            </div>
+          </div>
+
+          <label>Subir Foto desde tu PC / Celular</label>
+          <input type="file" id="prod_archivo" accept="image/*" onchange="procesarImagenArchivo(event)" />
+
+          <label>O pegar enlace URL de una imagen</label>
+          <input type="text" id="prod_url" placeholder="https://..." oninput="actualizarPreviewUrl()" />
+
+          <img id="imgPreview" class="preview-img" alt="Vista previa" />
+
+          <button class="btn-accent" onclick="publicarProducto()">🚀 Publicar Producto en la Tienda</button>
+        </div>
+
+        <!-- COLUMNA 2: DAR DE ALTA UN NUEVO VENDEDOR AUTORIZADO -->
+        <div class="panel">
+          <h2>👔 2. Habilitar Nuevo Vendedor Autorizado</h2>
+          <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0;">
+            🔒 <b>Exclusivo para el Dueño / Administrador:</b> Desde acá podés crearle una cuenta de <b>VENDEDOR</b> a un empleado o socio de confianza. Nadie desde afuera puede registrarse como vendedor por su cuenta.
+          </p>
+
+          <label>Nombre de Usuario del Nuevo Vendedor</label>
+          <input type="text" id="vend_nombre" placeholder="Ej: Sofia_Ventas" />
+
+          <label>Correo Electrónico Corporativo</label>
+          <input type="email" id="vend_email" placeholder="Ej: sofia@tienda.com" />
+
+          <label>Contraseña Asignada</label>
+          <input type="password" id="vend_pass" placeholder="Asignale una clave segura" />
+
+          <button class="btn-accent btn-blue" onclick="crearNuevoVendedor()">🛡️ Dar de Alta como VENDEDOR Oficial</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCION 3: REGISTRO PUBLICO (SOLO COMPRADORES) Y LOGIN -->
+    <div id="sec-cuenta" class="seccion">
+      <div class="grid-2">
+        <!-- CREAR CUENTA DE COMPRADOR -->
+        <div class="panel">
+          <h2>✉️ 1. Crear Cuenta de Cliente (Recibís Email de Bienvenida)</h2>
+          <p style="color: var(--muted); font-size: 0.86rem; margin-top: 0;">
+            Registrate gratis como <b>COMPRADOR</b> para comprar con tarjeta, hacer consultas y calificar productos.
+          </p>
+
+          <label>Nombre de Usuario</label>
+          <input type="text" id="reg_nombre" placeholder="Ej: Lucas_Gamer" />
+
+          <label>Correo Electrónico (recibirás tu email de bienvenida)</label>
+          <input type="email" id="reg_email" placeholder="Ej: lucas@gmail.com" />
+
+          <label>Contraseña</label>
+          <input type="password" id="reg_pass" placeholder="Mínimo 4 caracteres" />
+
+          <button class="btn-accent" onclick="registrarUsuario()">✨ Crear Mi Cuenta de Cliente</button>
+        </div>
+
+        <!-- INICIAR SESION (CLIENTES Y STAFF) -->
+        <div class="panel">
+          <h2>🔐 2. Iniciar Sesión</h2>
+          <label>Usuario o Correo Electrónico</label>
+          <input type="text" id="log_nombre" placeholder="Nombre o email" />
+
+          <label>Contraseña</label>
+          <input type="password" id="log_pass" placeholder="Tu contraseña" />
+
+          <button class="btn-accent btn-blue" onclick="iniciarSesion()">🔑 Entrar a mi Cuenta</button>
+
+          <hr style="border-color: var(--border); margin: 20px 0;" />
+          <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 10px;">
+            ⚡ <b>Accesos de Demostración</b>:
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-green" onclick="loginRapido('Martin_Comprador', '1234')">🛒 Demo Cliente (Martin_Comprador)</button>
+            <button class="btn-blue" onclick="loginRapido('Tomas_Vendedor', '1234')">🔐 Demo Dueño/Admin (Tomas_Vendedor)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>🛒 Marketplace Full-Stack — Proyecto Final 3 (Node.js + Express + SQLite + JWT + Nodemailer)</span>
+    <a href="#" onclick="abrirAccesoStaff(event)">🔒 Acceso Staff / Dueño</a>
+  </footer>
+
+  <script>
+    let tokenActual = localStorage.getItem('mp_token') || null;
+    let usuarioActual = JSON.parse(localStorage.getItem('mp_user') || 'null');
+    let imagenBase64Seleccionada = '';
+
+    function cambiarSeccion(nombre) {
+      if (nombre === 'publicar' && (!usuarioActual || usuarioActual.rol !== 'VENDEDOR')) {
+        mostrarAlerta('🚫 Acceso restringido: Solo el Dueño o Vendedores autorizados pueden entrar a este panel.', true);
+        return;
+      }
+      ['tienda', 'publicar', 'cuenta'].forEach(s => {
+        document.getElementById('sec-' + s).classList.remove('visible');
+        document.getElementById('tab-' + s).classList.remove('active');
+      });
+      document.getElementById('sec-' + nombre).classList.add('visible');
+      document.getElementById('tab-' + nombre).classList.add('active');
+    }
+
+    function abrirAccesoStaff(e) {
+      e.preventDefault();
+      cambiarSeccion('cuenta');
+      document.getElementById('log_nombre').focus();
+      mostrarAlerta('🔐 Ingresá tus credenciales de Dueño o Vendedor autorizado en "Iniciar Sesión".');
+    }
+
+    function mostrarAlerta(mensaje, esError = false, linkCorreo = null) {
+      const div = document.getElementById('alertaGlobal');
+      div.className = 'alerta-global ' + (esError ? 'err' : 'ok');
+      div.innerHTML = mensaje;
+      if (linkCorreo) {
+        div.innerHTML += ` <a href="${linkCorreo}" target="_blank">📩 Abrir Correo de Bienvenida Enviado</a>`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function actualizarBarraUsuario() {
+      const div = document.getElementById('estadoUsuario');
+      const btnStaff = document.getElementById('tab-publicar');
+
+      if (!usuarioActual) {
+        div.innerHTML = '<span>🔓 Visitante (Sin sesión)</span>';
+        btnStaff.style.display = 'none';
+      } else {
+        div.innerHTML = `
+          <span>Hola, <b>${usuarioActual.nombre}</b></span>
+          <span class="role-badge ${usuarioActual.rol}">${usuarioActual.rol}</span>
+          <button class="nav-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="cerrarSesion()">Salir</button>
+        `;
+        // 🔒 Mostrar el Panel Privado SOLO si el usuario logueado tiene rol VENDEDOR
+        btnStaff.style.display = usuarioActual.rol === 'VENDEDOR' ? 'inline-block' : 'none';
+      }
+    }
+
+    function cerrarSesion() {
+      tokenActual = null;
+      usuarioActual = null;
+      localStorage.removeItem('mp_token');
+      localStorage.removeItem('mp_user');
+      actualizarBarraUsuario();
+      cambiarSeccion('tienda');
+      cargarProductos();
+      mostrarAlerta('Sesión cerrada correctamente.');
+    }
+
+    function procesarImagenArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        imagenBase64Seleccionada = e.target.result;
+        const img = document.getElementById('imgPreview');
+        img.src = imagenBase64Seleccionada;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function actualizarPreviewUrl() {
+      const url = document.getElementById('prod_url').value.trim();
+      const img = document.getElementById('imgPreview');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+      }
+    }
+
+    // 1. REGISTRO PUBLICO (SOLO COMPRADORES)
+    async function registrarUsuario() {
+      const nombre = document.getElementById('reg_nombre').value.trim();
+      const email = document.getElementById('reg_email').value.trim();
+      const password = document.getElementById('reg_pass').value.trim();
+
+      const res = await fetch('/api/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        tokenActual = data.token;
+        usuarioActual = data.usuario;
+        localStorage.setItem('mp_token', tokenActual);
+        localStorage.setItem('mp_user', JSON.stringify(usuarioActual));
+        actualizarBarraUsuario();
+        mostrarAlerta(data.mensaje, false, data.linkCorreo);
+        cambiarSeccion('tienda');
+        cargarProductos();
+      }
+    }
+
+    // 1.B ALTA DE NUEVO VENDEDOR (SOLO DUEÑO / VENDEDOR ACTUAL)
+    async function crearNuevoVendedor() {
+      const nombre = document.getElementById('vend_nombre').value.trim();
+      const email = document.getElementById('vend_email').value.trim();
+      const password = document.getElementById('vend_pass').value.trim();
+
+      const res = await fetch('/api/admin/crear-vendedor', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ nombre, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        document.getElementById('vend_nombre').value = '';
+        document.getElementById('vend_email').value = '';
+        document.getElementById('vend_pass').value = '';
+        mostrarAlerta(data.mensaje, false, data.linkCorreo);
+      }
+    }
+
+    // 2. LOGIN
+    async function iniciarSesion() {
+      const nombre = document.getElementById('log_nombre').value.trim();
+      const password = document.getElementById('log_pass').value.trim();
+      await loginRapido(nombre, password);
+    }
+
+    async function loginRapido(nombre, password) {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        tokenActual = data.token;
+        usuarioActual = data.usuario;
+        localStorage.setItem('mp_token', tokenActual);
+        localStorage.setItem('mp_user', JSON.stringify(usuarioActual));
+        actualizarBarraUsuario();
+        mostrarAlerta(data.mensaje, false);
+        cambiarSeccion('tienda');
+        cargarProductos();
+      }
+    }
+
+    // 3. PUBLICAR PRODUCTO (SOLO VENDEDOR)
+    async function publicarProducto() {
+      const nombre = document.getElementById('prod_nombre').value.trim();
+      const descripcion = document.getElementById('prod_desc').value.trim();
+      const precio = document.getElementById('prod_precio').value;
+      const stock = document.getElementById('prod_stock').value;
+      const urlTexto = document.getElementById('prod_url').value.trim();
+      const imagen = imagenBase64Seleccionada || urlTexto;
+
+      const res = await fetch('/api/productos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ nombre, descripcion, precio, stock, imagen })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        mostrarAlerta(data.mensaje, false);
+        document.getElementById('prod_nombre').value = '';
+        document.getElementById('prod_desc').value = '';
+        document.getElementById('prod_precio').value = '';
+        document.getElementById('prod_url').value = '';
+        document.getElementById('prod_archivo').value = '';
+        document.getElementById('imgPreview').style.display = 'none';
+        imagenBase64Seleccionada = '';
+        cambiarSeccion('tienda');
+        cargarProductos();
+      }
+    }
+
+    // 4. CARGAR CATALOGO, CONSULTAS Y RESEÑAS
+    async function cargarProductos() {
+      const res = await fetch('/api/productos');
+      const productos = await res.json();
+      const cont = document.getElementById('contenedorProductos');
+      cont.innerHTML = '';
+
+      productos.forEach(p => {
+        const textoEstrellas = p.promedio_estrellas
+          ? `⭐ ${p.promedio_estrellas} / 5 (${p.resenas.length} opiniones)`
+          : '⭐ Sin calificaciones aún';
+
+        let htmlConsultas = p.consultas.map(c => {
+          let bloqueRespuesta = '';
+          if (c.respuesta) {
+            bloqueRespuesta = `<div class="respuesta-vendedor">↳ <b>Vendedor:</b> ${c.respuesta}</div>`;
+          } else if (usuarioActual && usuarioActual.rol === 'VENDEDOR') {
+            bloqueRespuesta = `
+              <div style="display:flex; gap:6px; margin-top:4px;">
+                <input type="text" id="resp_${c.id}" placeholder="Responder consulta..." style="padding:5px; font-size:0.8rem;" />
+                <button class="btn-blue" style="padding:5px 10px; font-size:0.78rem;" onclick="responderConsulta(${c.id})">Responder</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="item-lista">
+              <b>${c.usuario_nombre}:</b> ${c.pregunta}
+              ${bloqueRespuesta}
+            </div>
+          `;
+        }).join('') || '<div style="color:#64748b; font-size:0.8rem;">No hay consultas aún. ¡Sé el primero en preguntar!</div>';
+
+        let htmlResenas = p.resenas.map(r => `
+          <div class="item-lista">
+            <span style="color:#fcd34d;">${'⭐'.repeat(r.puntuacion)}</span>
+            <b>${r.comprador_nombre}:</b> ${r.comentario}
+          </div>
+        `).join('') || '<div style="color:#64748b; font-size:0.8rem;">Aún no hay reseñas de compradores.</div>';
+
+        cont.innerHTML += `
+          <div class="prod-card">
+            <div class="prod-top">
+              <img class="prod-img" src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'" />
+              <div>
+                <span class="stars-badge">${textoEstrellas}</span>
+                <h3 class="prod-title" style="margin-top:8px;">${p.nombre}</h3>
+                <div class="prod-price">$${p.precio.toLocaleString('es-AR')}</div>
+                <div class="prod-meta">🏪 Vendedor: <b>${p.vendedor_nombre}</b> | 📦 Stock: <b>${p.stock} u.</b></div>
+                <p style="font-size:0.88rem; color:#cbd5e1; margin:0;">${p.descripcion}</p>
+              </div>
+            </div>
+
+            <div class="compra-box">
+              <div style="font-size:0.82rem; color:var(--accent); font-weight:700; margin-bottom:6px;">
+                💳 Opciones de Compra (Tarjeta de Crédito, Débito o Transferencia)
+              </div>
+              <div class="compra-row">
+                <div>
+                  <label style="margin-top:0;">Cant.</label>
+                  <input type="number" id="cant_${p.id}" value="1" min="1" max="${p.stock}" />
+                </div>
+                <div>
+                  <label style="margin-top:0;">Medio de Pago</label>
+                  <select id="pago_${p.id}" onchange="toggleCuotas(${p.id})">
+                    <option value="CREDITO">💳 Tarjeta de Crédito</option>
+                    <option value="DEBITO">🏧 Tarjeta de Débito</option>
+                    <option value="TRANSFERENCIA">🏦 Transferencia</option>
+                  </select>
+                </div>
+                <div id="box_cuotas_${p.id}">
+                  <label style="margin-top:0;">Cuotas</label>
+                  <select id="cuotas_${p.id}">
+                    <option value="1">1 cuota</option>
+                    <option value="3">3 cuotas</option>
+                    <option value="6">6 cuotas</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn-accent btn-green" style="margin-top:10px; padding:9px;" onclick="comprarProducto(${p.id})">
+                🛍️ Comprar Ahora
+              </button>
+            </div>
+
+            <div class="tabs-box">
+              <div class="sub-box">
+                <h4>💬 Consultas al Vendedor (${p.consultas.length})</h4>
+                <div style="max-height:130px; overflow-y:auto; margin-bottom:8px;">${htmlConsultas}</div>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="preg_${p.id}" placeholder="Escribí tu consulta..." style="padding:7px; font-size:0.82rem;" />
+                  <button class="btn-blue" style="padding:7px 10px; font-size:0.8rem;" onclick="hacerConsulta(${p.id})">Preguntar</button>
+                </div>
+              </div>
+
+              <div class="sub-box">
+                <h4>⭐ Opiniones de Compradores (${p.resenas.length})</h4>
+                <div style="max-height:130px; overflow-y:auto; margin-bottom:8px;">${htmlResenas}</div>
+                <div style="display:flex; gap:6px; margin-bottom:6px;">
+                  <select id="pts_${p.id}" style="width:115px; padding:6px; font-size:0.82rem;">
+                    <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                    <option value="4">⭐⭐⭐⭐ (4)</option>
+                    <option value="3">⭐⭐⭐ (3)</option>
+                    <option value="2">⭐⭐ (2)</option>
+                    <option value="1">⭐ (1)</option>
+                  </select>
+                  <input type="text" id="com_${p.id}" placeholder="Tu opinión si compraste..." style="padding:6px; font-size:0.82rem;" />
+                </div>
+                <button class="btn-accent" style="margin-top:0; padding:6px; font-size:0.8rem;" onclick="dejarResena(${p.id})">
+                  ⭐ Calificar Producto
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleCuotas(id) {
+      const metodo = document.getElementById('pago_' + id).value;
+      document.getElementById('box_cuotas_' + id).style.display = metodo === 'CREDITO' ? 'block' : 'none';
+    }
+
+    async function comprarProducto(producto_id) {
+      const cantidad = document.getElementById('cant_' + producto_id).value;
+      const metodo_pago = document.getElementById('pago_' + producto_id).value;
+      const cuotas = document.getElementById('cuotas_' + producto_id).value;
+
+      const res = await fetch('/api/comprar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ producto_id, cantidad, metodo_pago, cuotas })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        mostrarAlerta(data.mensaje, false);
+        cargarProductos();
+      }
+    }
+
+    async function hacerConsulta(producto_id) {
+      const pregunta = document.getElementById('preg_' + producto_id).value.trim();
+      const res = await fetch('/api/consultas', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ producto_id, pregunta })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        mostrarAlerta(data.mensaje, false);
+        cargarProductos();
+      }
+    }
+
+    async function responderConsulta(consultaId) {
+      const respuesta = document.getElementById('resp_' + consultaId).value.trim();
+      const res = await fetch(`/api/consultas/${consultaId}/responder`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ respuesta })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        mostrarAlerta(data.mensaje, false);
+        cargarProductos();
+      }
+    }
+
+    async function dejarResena(producto_id) {
+      const puntuacion = document.getElementById('pts_' + producto_id).value;
+      const comentario = document.getElementById('com_' + producto_id).value.trim();
+
+      const res = await fetch('/api/resenas', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': tokenActual || ''
+        },
+        body: JSON.stringify({ producto_id, puntuacion, comentario })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        mostrarAlerta(data.mensaje, false);
+        cargarProductos();
+      }
+    }
+
+    actualizarBarraUsuario();
+    cargarProductos();
+  </script>
+</body>
+</html>

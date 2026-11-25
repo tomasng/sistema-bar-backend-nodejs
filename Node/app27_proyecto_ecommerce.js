@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 const { DatabaseSync } = require('node:sqlite');
 const nodemailer = require('nodemailer');
 const { number } = require('zod');
+const { error } = require('console');
 
 const app = express();
 
@@ -185,34 +186,56 @@ app.get('/', (req, res) => {
 });
 
 
-// 6. POST /api/registro - Crear usuario COMPRADOR o VENDEDOR y enviar Email de Bienvenida
+// 6. POST /api/registro - Registro PÚBLICO (Fuerza siempre el rol COMPRADOR por seguridad)
 app.post('/api/registro', async (req, res) => {
-    const { nombre, email, password, rol } = req.body;
-    if (!nombre || !email || !password || !['COMPRADOR', 'VENDEDOR'].includes(rol)) {
+    const { nombre, email, password } = req.body;
+    const rol = 'COMPRADOR'; // 🔒 Nadie desde afuera puede auto-asignarse VENDEDOR
+    if (!nombre || !email || !password) {
         return res.status(400).json({
-            error: 'Completá nombre, email, contraseña y rol (COMPRADOR o VENDEDOR).'
-
-        })
+            error: 'Completá nombre, email y contraseña para crear tu cuenta de cliente.'
+        });
     }
     const existe = db.prepare('SELECT id FROM usuarios WHERE nombre = ? OR email = ?').get(nombre, email);
     if (existe) {
         return res.status(409).json({ error: 'Ese nombre de usuario o correo ya está registrado.' });
-
     }
     const hash = await bcrypt.hash(password, 10);
     const info = db.prepare(
-        'INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?,?,?,?)'
+        'INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?, ?, ?, ?)'
     ).run(nombre, email, hash, rol);
-
-    // Enviamos el correo de bienvenida al nuevo usuario
     const linkCorreo = await enviarCorreoBienvenida(nombre, email, rol);
-
     const token = jwt.sign({ id: info.lastInsertRowid, nombre, email, rol }, JWT_SECRET, { expiresIn: '4h' });
     res.status(201).json({
-        mensaje: `¡Bienvenido/a ${nombre} (${rol})! Se envió un correo de bienvenida a ${email}.`,
+        mensaje: `¡Bienvenido/a ${nombre}! Tu cuenta de COMPRADOR fue creada y enviamos un correo a ${email}.`,
         linkCorreo,
         token,
         usuario: { id: info.lastInsertRowid, nombre, email, rol }
+    });
+});
+// 6.B POST /api/admin/crear-vendedor - Solo el Dueño/Vendedor actual puede habilitar otro VENDEDOR
+app.post('/api/admin/crear-vendedor', verificarToken, async (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({
+            error: '🚫 Acceso denegado: Solo el Dueño o Administrador puede dar de alta nuevos vendedores.'
+        });
+    }
+    const { nombre, email, password } = req.body;
+    const rol = 'VENDEDOR';
+    if (!nombre || !email || !password) {
+        return res.status(400).json({ error: 'Completá nombre, email y contraseña del nuevo vendedor.' });
+    }
+    const existe = db.prepare('SELECT id FROM usuarios WHERE nombre = ? OR email = ?').get(nombre, email);
+    if (existe) {
+        return res.status(409).json({ error: 'Ese nombre de usuario o correo ya existe.' });
+    }
+    const hash = await bcrypt.hash(password, 10);
+    db.prepare(
+        'INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?, ?, ?, ?)'
+    ).run(nombre, email, hash, rol);
+    const linkCorreo = await enviarCorreoBienvenida(nombre, email, rol);
+    res.status(201).json({
+        mensaje: `✅ Nuevo VENDEDOR "${nombre}" (${email}) dado de alta con éxito por ${req.usuario.nombre}.`,
+        linkCorreo
     });
 });
 
@@ -294,7 +317,7 @@ app.post('/api/comprar', verificarToken, (req, res) => {
     const cant = Number(cantidad) || 1;
     const cantCuotas = metodo_pago == 'CREDITO' ? (Number(cuotas) || 1) : 1;
 
-    if (!producto_id || !['CREDITO', 'DEVITO', 'TRANSFERENCIA'].includes(metodo_pago)) {
+    if (!producto_id || !['CREDITO', 'DEBITO', 'TRANSFERENCIA'].includes(metodo_pago)) {
         return res.status(400).json({ error: 'Seleccioná un producto y un método de pago válido (CREDITO, DEBITO o TRANSFERENCIA).' });
 
     }
@@ -314,15 +337,91 @@ app.post('/api/comprar', verificarToken, (req, res) => {
     // Descontar stock y registrar la compra
     db.prepare('UPDATE productos SET stock = stock - ? WHERE id = ?').run(cant, producto_id);
     db.prepare(`
-        INSERT INTO compras (comprador_id, producto_id, cantidad, metodo_pago, cuotas, totag    ado)
+        INSERT INTO compras (comprador_id, producto_id, cantidad, metodo_pago, cuotas, total_pagado)
         VALUES (?, ?, ?, ?, ?, ?)
-    `).run(req.usuarios.id, producto_id, cant, metodo_pago, cantCuotas, totalPagado);
+    `).run(req.usuario.id, producto_id, cant, metodo_pago, cantCuotas, totalPagado);
 
-    const detallePagado = metodo_pago === 'CREDITO'
+    const detallePago = metodo_pago === 'CREDITO'
         ? `Tarjeta de Crédito en ${cantCuotas} cuota(s) de $${valorCuota}`
         : (metodo_pago === 'DEBITO' ? 'Tarjeta de Débito (1 pago)' : 'Transferencia Bancaria');
 
     res.status(201).json({
         mensaje: `¡Compra exitosa de ${cant}x "${producto.nombre}" por $${totalPagado} con ${detallePago}! Ya estás habilitado para puntuar este producto.`
+    });
+});
+
+// 11. POST /api/consultas - Hacer una consulta sobre un producto
+
+app.post('/api/consultas', verificarToken, (req, res) => {
+    const { producto_id, pregunta } = req.body;
+    if (!producto_id || !pregunta) {
+        return res.status(400).json({ error: 'Escribí tu consulta sobre el producto.' });
+    }
+    db.prepare(`
+        INSERT INTO consultas (producto_id, usuario_nombre, pregunta)
+        VALUES (?,?,?)
+      `).run(producto_id, req.usuario.nombre, pregunta);
+
+    res.status(201).json({ mensaje: 'Tu consulta fue publicada. El vendedor te responderá pronto.' });
+
+});
+
+
+// 12. PUT /api/consultas/:id/responder - El VENDEDOR responde una consulta
+
+app.put('/api/consultas/:id/responder', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: 'Solo un VENDEDOR puede responder consultas.' });
+    }
+    const { respuesta } = req.body;
+    if (!respuesta) {
+        return res.status(400).json({ error: 'Escribí una respuesta.' });
+
+    }
+    db.prepare('UPDATE consultas SET respuesta = ? WHERE id = ?').run(respuesta, Number(req.params.id));
+    res.json({ mensaje: 'Respuesta publicada con éxito.' });
+});
+
+// 13. POST /api/resenas - Calificar con Estrellas (1 a 5) y Comentario (SOLO COMPRADORES QUE COMPRARON)
+app.post('/api/resenas', verificarToken, (req, res) => {
+    const { producto_id, puntuacion, comentario } = req.body;
+    const puntos = Number(puntuacion);
+
+    if (!producto_id || !comentario || puntos < 1 || puntos > 5) {
+        return res.status(400).json({
+            error: 'Elegí una puntuación de 1 a 5 estrellas y escribí tu comentario.'
+
+        });
+    }
+    // REGLA DE ORO: Verificar que este usuario realmente haya comprado este producto
+
+    const compro = db.prepare(
+        'SELECT id FROM compras WHERE comprador_id = ? AND producto_id = ?'
+    ).get(req.usuario.id, producto_id);
+
+    if (!compro) {
+        return res.status(403).json({
+            error: '🚫 Solo las personas que compraron este producto pueden dejar una puntuación y reseña.'
+        });
+    }
+
+    db.prepare(`
+        INSERT INTO resenas (producto_id, comprador_id, puntuacion, comentario)
+        VALUES(?,?,?,?)
+        `).run(producto_id, req.usuario.id, puntos, comentario);
+
+    res.status(201).json({
+        mensaje: `¡Gracias por tu reseña de ${puntos} ⭐! Tu opinión ayuda a otros compradores.`
+    });
+
+});
+
+
+// 14. Inicializar Marketplace y Encender Servidor
+
+const PORT = process.env.PORT || 3003;
+inicializarDatos().then(() => {
+    app.listen(PORT, () => {
+        console.log(`🛒 Marketplace E-Commerce corriendo en http://localhost:${PORT}`);
     });
 });

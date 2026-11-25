@@ -489,3 +489,44 @@
        `Node/ecommerce_fullstack.html`.
 
 ================================================================================
+
+[25/11/2026 - Proyecto Final 3: Bloque 3 Completo, Frontend ecommerce_fullstack.html y Blindaje Anti-Escalada de Privilegios]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Escribió el resto del Bloque 3 en `Node/app27_proyecto_ecommerce.js`
+     (`POST /api/consultas`, `PUT /api/consultas/:id/responder`, `POST /api/resenas` y
+     arranque del servidor).
+   - Mr Charly: Revisó las líneas 292 a 405 y señaló 5 detalles puntuales (`'DEVITO'` -> `'DEBITO'`,
+     `totag    ado` -> `total_pagado`, `req.usuarios.id` -> `req.usuario.id`,
+     `detallePagado` -> `detallePago` y `FROM compas` -> `FROM compras`).
+   - Usuario: Corrigió los 5 detalles y dio permiso explícito (`listo, tenes mi permiso`)
+     para crear `Node/ecommerce_fullstack.html`.
+   - Usuario: Al probar la página en `http://localhost:3003`, detectó un riesgo real
+     de seguridad: si cualquier visitante puede registrarse como `VENDEDOR`, personas
+     maliciosas podrían publicar o modificar productos indebidamente. Propuso que el
+     panel de vendedor esté oculto y que solo el administrador/dueño pueda dar de alta
+     nuevos vendedores.
+   - Mr Charly: Felicitó al usuario por identificar una vulnerabilidad de **Escalada de
+     Privilegios (Privilege Escalation)** y guió la actualización de `POST /api/registro`
+     (forzando `const rol = 'COMPRADOR'`) y la creación de la ruta protegida
+     `POST /api/admin/crear-vendedor` (exclusiva para `req.usuario.rol === 'VENDEDOR'`).
+   - Usuario: Actualizó `Node/app27_proyecto_ecommerce.js` (427 líneas, 0 errores) y dio
+     permiso para actualizar `Node/ecommerce_fullstack.html` ocultando el panel de
+     vendedor a los clientes y agregando el formulario de alta de nuevos vendedores.
+   - Usuario: Probó la nueva versión, comentó que quiere seguir agregándole mejoras en
+     la próxima sesión y puso a prueba el disparador estricto de `finalizar tarea`.
+
+2. Archivos Actualizados en la Sesión:
+   - Node/app27_proyecto_ecommerce.js: Backend completo de 427 líneas con blindaje de
+     roles y ruta `POST /api/admin/crear-vendedor`.
+   - Node/ecommerce_fullstack.html: Interfaz Full-Stack con panel privado de vendedor
+     oculto a clientes, subida de imágenes, pagos en cuotas, consultas y reseñas.
+   - Node/ecomerce_proyecto3.db: Base de datos SQLite inicializada.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar mejorando el **Proyecto Final 3 (Marketplace E-Commerce)** (edición y
+     eliminación de productos, historial de ventas/compras, buscador/filtros o mejoras
+     visuales que proponga el usuario).
+
+================================================================================

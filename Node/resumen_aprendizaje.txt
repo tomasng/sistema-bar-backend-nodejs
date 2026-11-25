@@ -1138,3 +1138,21 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
    - Descuenta el stock (`UPDATE productos SET stock = stock - ? WHERE id = ?`) y
      registra la operación en `compras`, habilitando al comprador para calificar el producto.
 
+6. Consultas al Vendedor y Reseñas de Compradores Verificados (`POST /api/consultas` y `POST /api/resenas`):
+   - Cualquier usuario logueado puede consultar sobre un producto (`POST /api/consultas`),
+     y solo un usuario con `rol === 'VENDEDOR'` puede responder (`PUT /api/consultas/:id/responder`).
+   - En `POST /api/resenas`, antes de guardar las estrellas (`1` a `5`) y el comentario,
+     el Backend verifica en la tabla `compras` si existe una operación previa de ese
+     usuario para ese producto (`SELECT id FROM compras WHERE comprador_id = ? AND producto_id = ?`).
+     Si no compró el producto, devuelve `403 Forbidden`.
+
+7. Ciberseguridad: Prevención de Escalada de Privilegios (Privilege Escalation):
+   - Nunca se debe permitir que un formulario de registro público (`POST /api/registro`)
+     acepte roles privilegiados (`VENDEDOR` o `ADMIN`) enviados desde el cliente.
+   - Solución aplicada:
+     * `POST /api/registro` fuerza siempre `const rol = 'COMPRADOR'`.
+     * Se creó el endpoint protegido `POST /api/admin/crear-vendedor` (con `verificarToken`
+       y chequeo `req.usuario.rol === 'VENDEDOR'`) para que únicamente el dueño o un
+       administrador autenticado pueda dar de alta a nuevos vendedores, manteniendo el
+       panel de gestión oculto en el Frontend (`ecommerce_fullstack.html`) para los clientes.
+
