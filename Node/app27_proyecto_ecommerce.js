@@ -289,25 +289,29 @@ app.get('/api/productos', (req, res) => {
 
     res.json(catalogo);
 });
+// Migración automática: Agrega columnas 'categoria' y 'condicion' (NUEVO / USADO) si no existen
 
+try { db.exec("ALTER TABLE productos ADD COLUMN categoria TEXT DEFAULT 'Coctelería'"); } catch (e) { }
+try { db.exec("ALTER TABLE productos ADD COLUMN condicion TEXT DEFAULT 'NUEVO'"); } catch (e) { }
 
-// 9. POST /api/productos - Publicar producto con imagen (Solo VENDEDOR)
+// 9. POST /api/productos - Publicar producto con imagen, categoría y condición (Solo VENDEDOR)
 app.post('/api/productos', verificarToken, (req, res) => {
     if (req.usuario.rol !== 'VENDEDOR') {
         return res.status(403).json({ error: 'Solo los usuarios con rol VENDEDOR pueden publicar productos.' });
     }
 
-    const { nombre, descripcion, precio, stock, imagen } = req.body;
+    const { nombre, descripcion, precio, stock, imagen, categoria, condicion } = req.body;
+    const catFinal = categoria || 'General';
+    const condFinal = ['NUEVO', 'USADO'].includes(condicion) ? condicion : 'NUEVO';
+
     if (!nombre || !descripcion || !precio || !stock || !imagen) {
-        return res.status(403).json({ error: 'Completá todos los datos del producto y cargá su imagen.' });
+        return res.status(400).json({ error: 'Completá todos los datos del producto y cargá su imagen.' });
     }
     db.prepare(`
-    INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, imagen)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(req.usuario.id, nombre, descripcion, Number(precio), Number(stock), imagen);
-
-    res.status(201).json({ mensaje: `¡Producto "${nombre}" publicado con éxito en la tienda!` });
-
+    INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, imagen, categoria, condicion)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(req.usuario.id, nombre, descripcion, Number(precio), Number(stock), imagen, catFinal, condFinal);
+    res.status(201).json({ mensaje: `¡Producto "${nombre}" (${condFinal} - ${catFinal}) publicado con éxito!` });
 });
 
 
@@ -416,6 +420,80 @@ app.post('/api/resenas', verificarToken, (req, res) => {
 
 });
 
+// 14. PUT /api/productos/:id - Editar precio, stock, categoría o condición (NUEVO/USADO) (Solo VENDEDOR)
+
+app.put('/api/productos/:id', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: 'Solo un VENDEDOR puede editar productos.' });
+    }
+    const prodId = Number(req.params.id);
+    const { precio, stock, categoria, condicion } = req.body;
+
+    const prod = db.prepare('SELECT * FROM productos WHERE id =?').get(prodId);
+    if (!prod) {
+        return res.status(404).json({ error: 'Producto no encontrado.' });
+    }
+
+    const nuevoPrecio = precio !== undefined ? Number(precio) : prod.precio;
+    const nuevoStock = stock !== undefined ? Number(stock) : prod.stock;
+    const nuevaCat = categoria || prod.categoria || 'General';
+    const nuevaCond = ['NUEVO', 'USADO'].includes(condicion) ? condicion : (prod.condicion || 'NUEVO');
+
+    db.prepare(`
+        UPDATE productos
+        SET precio = ?, stock = ?, categoria = ?, condicion = ?
+        WHERE id = ?
+    `).run(nuevoPrecio, nuevoStock, nuevaCat, nuevaCond, prodId);
+
+    res.json({ mensaje: `✅ Producto "${prod.nombre}" actualizado ($${nuevoPrecio} | Stock: ${nuevoStock} | ${nuevaCond}).` });
+});
+
+// 15. DELETE /api/productos/:id - Eliminar producto del catálogo (Solo VENDEDOR)
+
+app.delete('/api/productos/:id', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: 'Solo un VENDEDOR puede eliminar productos.' });
+
+    }
+    const prodId = Number(req.params.id);
+    db.prepare('DELETE FROM consultas WHERE producto_id = ?').run(prodId);
+    db.prepare('DELETE FROM resenas WHERE producto_id = ?').run(prodId);
+    db.prepare('DELETE FROM compras WHERE producto_id = ?').run(prodId);
+    db.prepare('DELETE FROM productos WHERE id = ?').run(prodId);
+
+    res.json({ mensaje: '🗑️ Producto eliminado correctamente del catálogo.' });
+});
+// 16. GET /api/mis-compras - Historial de compras y tickets del COMPRADOR conectado
+app.get('/api/mis-compras', verificarToken, (req, res) => {
+    const compras = db.prepare(`
+    SELECT compras.*, productos.nombre AS producto_nombre, productos.imagen, productos.condicion
+    FROM compras
+    INNER JOIN productos ON compras.producto_id = productos.id
+    WHERE compras.comprador_id = ?
+    ORDER BY compras.id DESC
+  `).all(req.usuario.id);
+
+    res.json(compras);
+});
+// 17. GET /api/admin/ventas - Reporte de Caja y Ventas Totales para el VENDEDOR/DUEÑO
+app.get('/api/admin/ventas', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: 'Acceso exclusivo para VENDEDOR.' });
+    }
+    const ventas = db.prepare(`
+    SELECT compras.*, usuarios.nombre AS comprador_nombre, productos.nombre AS producto_nombre
+    FROM compras
+    INNER JOIN usuarios ON compras.comprador_id = usuarios.id
+    INNER JOIN productos ON compras.producto_id = productos.id
+    ORDER BY compras.id DESC
+  `).all();
+
+    const totalRecaudado = db.prepare(
+        'SELECT COALESCE(SUM(total_pagado), 0) AS total FROM compras'
+    ).get().total;
+
+    res.json({ totalRecaudado, cantidadVentas: ventas.length, ventas });
+});
 
 // 14. Inicializar Marketplace y Encender Servidor
 
