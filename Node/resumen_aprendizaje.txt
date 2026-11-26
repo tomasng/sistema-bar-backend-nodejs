@@ -1156,3 +1156,16 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
        administrador autenticado pueda dar de alta a nuevos vendedores, manteniendo el
        panel de gestión oculto en el Frontend (`ecommerce_fullstack.html`) para los clientes.
 
+8. Migraciones sin Pérdida de Datos (`ALTER TABLE`) y Gestión Completa V2.0 (Bloque 4 de `app27`):
+   - `try { db.exec("ALTER TABLE productos ADD COLUMN categoria TEXT DEFAULT 'Coctelería'"); } catch (e) {}`
+     y `condicion TEXT DEFAULT 'NUEVO'` permiten evolucionar una tabla SQLite en producción
+     sin borrar los registros existentes.
+   - `PUT /api/productos/:id` y `DELETE /api/productos/:id`: Permiten al vendedor editar
+     precio, stock, categoría y estado (`NUEVO`/`USADO`) o eliminar productos.
+   - `GET /api/mis-compras` y `GET /api/admin/ventas`: Entregan los comprobantes del
+     comprador y el reporte de recaudación total (`COALESCE(SUM(total_pagado), 0)`) del vendedor.
+   - Frontend V2.0 (`ecommerce_fullstack.html`): Incorpora menú desplegable de categorías,
+     panel de filtrado combinado (búsqueda, categoría, estado `NUEVO`/`USADO`, precio máximo
+     y ordenamiento), carrito de compras persistente en `localStorage` y paleta personalizada
+     (`#BFD7E3` y `#303C4A`).
+

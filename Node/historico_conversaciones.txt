@@ -530,3 +530,38 @@
      visuales que proponga el usuario).
 
 ================================================================================
+
+[26/11/2026 - Cierre de Proyecto Final 3 Marketplace V2.0 (Menú Desplegable, Categorías, Filtros Nuevo/Usado, Carrito, Edición y Deploy Render)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Pidió implementar las 4 mejoras y sumar un menú desplegable para
+     seleccionar categorías con una opción de "Filtrado de Productos" donde el
+     comprador pueda elegir por precio y por estado (`NUEVO` o `USADO`).
+   - Mr Charly: Guió la actualización de `Node/app27_proyecto_ecommerce.js` con
+     migración automática `ALTER TABLE` para agregar las columnas `categoria` y
+     `condicion` (`NUEVO`/`USADO`), actualizó `POST /api/productos` y presentó el
+     **Bloque 4** (`PUT /api/productos/:id`, `DELETE /api/productos/:id`,
+     `GET /api/mis-compras` y `GET /api/admin/ventas`).
+   - Usuario: Escribió el código completo en `Node/app27_proyecto_ecommerce.js`
+     (505 líneas, 0 errores) y dio permiso para actualizar `Node/ecommerce_fullstack.html`.
+   - Usuario: Pidió personalizar la paleta de colores con fondo `#BFD7E3`, barra
+     superior `#303C4A` y oscurecer el cartel de notificaciones (`.alerta-global`)
+     para que resalte el mensaje "Sesión cerrada correctamente.".
+   - Usuario: Pidió verlo desde su celular, actualizó `"start": "node app27_proyecto_ecommerce.js"`
+     en `Node/package.json` y se desplegó en GitHub/Render (`commit 1f42daa`) para
+     acceder desde el teléfono en `https://sistema-bar-backend-nodejs.onrender.com`.
+
+2. Archivos Actualizados en la Sesión:
+   - Node/app27_proyecto_ecommerce.js: Backend V2.0 completo (505 líneas).
+   - Node/ecommerce_fullstack.html: Frontend V2.0 con menú desplegable de categorías,
+     filtrado por precio y condición (`NUEVO`/`USADO`), carrito de compras, historial
+     "Mis Compras", edición/eliminación de productos, caja de ventas y colores `#BFD7E3` / `#303C4A`.
+   - Node/package.json: Script `start` apuntando a `node app27_proyecto_ecommerce.js`.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Completar el último hito del Roadmap (Fase 6): **Armado de CV, LinkedIn y
+     Postulaciones** (o cualquier ajuste adicional que el usuario desee hacer tras
+     probar el Marketplace V2.0 en su celular).
+
+================================================================================
