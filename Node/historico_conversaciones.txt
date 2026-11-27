@@ -565,3 +565,39 @@
      probar el Marketplace V2.0 en su celular).
 
 ================================================================================
+
+[27/11/2026 - Marketplace V3.0 (Menú Hamburguesa de Filtros, Vista de Detalle + Miniaturas Sugeridas, Modal de Tarjeta y Correo en Registro/Login)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Solicitó 4 mejoras adicionales para la página:
+     1) Menú hamburguesa (`☰`) para el sector de Filtrado Avanzado de Productos.
+     2) Que cada publicación de producto se pueda abrir al hacerle clic (como en
+        MercadoLibre) en un apartado exclusivo con toda su información, opción de
+        compra y, debajo en miniatura, opciones sugeridas de los demás productos.
+     3) Ventana para cargar los datos de la tarjeta y envío cuando se hace una compra.
+     4) Que el correo electrónico de bienvenida/ingreso le llegue al cliente tanto
+        cuando crea su usuario como cuando inicia sesión.
+   - Mr Charly: Explicó la diferencia entre el remitente (`from: EMAIL_USER`, la
+     casilla despachante de la tienda) y el destinatario (`to: email`, el correo del
+     cliente), y guió la actualización de `enviarCorreoBienvenida(..., tipo)` y
+     `POST /api/login` en `Node/app27_proyecto_ecommerce.js` (520 líneas, 0 errores).
+   - Usuario: Actualizó `Node/app27_proyecto_ecommerce.js` (verificando antes no
+     cortar el bloque 6.B al haberse corrido los números de línea) y dio permiso para
+     actualizar `Node/ecommerce_fullstack.html` a la **Versión 3.0**.
+   - Mr Charly: Actualizó `Node/ecommerce_fullstack.html` con las 4 mejoras y subió
+     los cambios a GitHub/Render (`commit 4320d9a`) para que se actualice en el
+     teléfono del usuario (`https://sistema-bar-backend-nodejs.onrender.com`).
+
+2. Archivos Actualizados en la Sesión:
+   - Node/app27_proyecto_ecommerce.js: Envío de correo al cliente tanto en
+     `POST /api/registro` como en `POST /api/login` y soporte SMTP Gmail real / Ethereal.
+   - Node/ecommerce_fullstack.html: Versión 3.0 con botón menú hamburguesa `☰ Filtrado Avanzado`,
+     tarjetas clickeables que abren la vista de detalle del producto con carrusel de
+     miniaturas sugeridas debajo, y ventana modal de carga de datos de tarjeta y dirección.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar probando el Marketplace V3.0 desde el celular o avanzar al último
+     punto del Roadmap: **Armado de CV, LinkedIn y Postulaciones**.
+
+================================================================================

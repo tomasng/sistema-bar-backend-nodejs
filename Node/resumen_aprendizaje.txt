@@ -1169,3 +1169,19 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      y ordenamiento), carrito de compras persistente en `localStorage` y paleta personalizada
      (`#BFD7E3` y `#303C4A`).
 
+9. Experiencia de Usuario V3.0 Estilo MercadoLibre y Notificaciones en Registro/Login:
+   - **Remitente (`from`) vs. Destinatario (`to`) en SMTP**: El servidor utiliza una
+     casilla despachante (`process.env.EMAIL_USER` o cuenta SMTP) en `from` para enviar
+     los correos hacia la dirección personal de cada cliente (`to: email`), disparando
+     notificaciones tanto en `POST /api/registro` (`tipo = 'REGISTRO'`) como en
+     `POST /api/login` (`tipo = 'LOGIN'`).
+   - **Menú Hamburguesa de Filtros (`☰`)**: Oculta por defecto el panel de filtrado
+     avanzado para mantener limpia la portada y lo despliega a demanda.
+   - **Vista de Detalle de Publicación + Miniaturas Sugeridas**: Al hacer clic en
+     cualquier tarjeta del catálogo se abre la vista individual del producto y, debajo,
+     se listan en miniatura los demás productos (`todosLosProductos.filter(item => item.id !== id)`)
+     permitiendo navegar entre publicaciones sugeridas.
+   - **Modal de Checkout con Datos de Tarjeta**: Solicita y previsualiza en vivo los
+     16 dígitos de la tarjeta, titular, vencimiento (`MM/AA`), `CVV`, `DNI` y dirección
+     de entrega antes de confirmar la orden en `POST /api/comprar`.
+
