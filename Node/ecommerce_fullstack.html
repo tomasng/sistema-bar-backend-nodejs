@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🛒 Marketplace Full-Stack V2.0 - Proyecto Final 3</title>
+  <title>🛒 Marketplace Full-Stack V3.0 - Proyecto Final 3</title>
   <style>
     :root {
       --bg: #BFD7E3;
@@ -20,7 +20,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
 
-    /* MENU DE NAVEGACION CON DESPLEGABLE */
+    /* BARRA SUPERIOR (#303C4A) */
     nav {
       background: #303C4A;
       border-bottom: 1px solid var(--border);
@@ -73,11 +73,26 @@
       color: var(--blue);
     }
 
-    /* MENU DESPLEGABLE DE CATEGORIAS Y FILTRADO */
-    .dropdown {
-      position: relative;
-      display: inline-block;
+    /* BOTON MENU HAMBURGUESA PARA FILTRADO AVANZADO */
+    .btn-hamburguesa {
+      background: #0f172a;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .btn-hamburguesa:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    /* MENU DESPLEGABLE DE CATEGORIAS */
+    .dropdown { position: relative; display: inline-block; }
     .dropdown-menu {
       display: none;
       position: absolute;
@@ -114,19 +129,12 @@
       cursor: pointer;
       font-weight: 600;
     }
-    .dropdown-item:hover {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--accent);
-    }
-    .dropdown-item-filtro {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--blue);
-      border-bottom: none;
-    }
+    .dropdown-item:hover { background: rgba(245, 158, 11, 0.15); color: var(--accent); }
+    .dropdown-item-filtro { background: rgba(56, 189, 248, 0.12); color: var(--blue); border-bottom: none; }
 
     .user-status {
       font-size: 0.88rem;
-      color: var(--muted);
+      color: #e2e8f0;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -147,35 +155,27 @@
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #1e3a8a 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 24px;
+      padding: 16px 22px;
       margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     }
-    .hero-banner h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--accent); }
-    .hero-banner p { margin: 0; color: #cbd5e1; font-size: 0.88rem; }
-    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .hero-pill {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      color: var(--blue);
-      font-weight: 600;
-    }
+    .hero-banner h1 { margin: 0 0 4px; font-size: 1.3rem; color: var(--accent); }
+    .hero-banner p { margin: 0; color: #cbd5e1; font-size: 0.86rem; }
 
-    /* BARRA DESPLEGABLE DE FILTRADO DE PRODUCTOS (PRECIO, ESTADO NUEVO/USADO, CATEGORIA) */
+    /* PANEL HAMBURGUESA DESPLEGABLE DE FILTRADO AVANZADO (OCULTO POR DEFECTO) */
     .panel-filtros {
       background: var(--card);
-      border: 1px solid var(--blue);
+      border: 2px solid var(--blue);
       border-radius: 14px;
-      padding: 16px 20px;
+      padding: 18px 20px;
       margin-bottom: 20px;
       display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
     .panel-filtros.visible { display: block; }
     .filtros-grid {
@@ -184,9 +184,7 @@
       gap: 12px;
       align-items: end;
     }
-    @media (max-width: 900px) {
-      .filtros-grid { grid-template-columns: 1fr 1fr; }
-    }
+    @media (max-width: 900px) { .filtros-grid { grid-template-columns: 1fr 1fr; } }
 
     .alerta-global {
       padding: 14px 18px;
@@ -209,6 +207,7 @@
       border-radius: 14px;
       padding: 20px;
       margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
     }
     .panel h2 { margin-top: 0; color: var(--accent); font-size: 1.18rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
@@ -240,55 +239,74 @@
     .btn-red { background: var(--red); color: white; }
     .btn-purple { background: var(--purple); color: white; }
 
-    /* CATALOGO DE PRODUCTOS */
+    /* GRILLA DE TARJETAS COMPACTAS EN PORTADA (ESTILO MERCADOLIBRE) */
     .catalogo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(530px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
     }
-    @media (max-width: 600px) { .catalogo-grid { grid-template-columns: 1fr; } }
-
-    .prod-card {
+    .card-portada {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     }
-    .prod-top {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 16px;
-      padding: 16px;
+    .card-portada:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
     }
-    @media (max-width: 520px) { .prod-top { grid-template-columns: 1fr; } }
-    .prod-img {
+    .card-portada-img {
       width: 100%;
-      height: 195px;
+      height: 210px;
       object-fit: cover;
-      border-radius: 10px;
       background: #0f172a;
-      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
-    .prod-title { margin: 6px 0; font-size: 1.18rem; color: var(--text); }
-    .prod-price { font-size: 1.45rem; font-weight: 800; color: var(--green); margin: 4px 0; }
-    .prod-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+    .card-portada-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-portada-price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 6px 0 2px;
+    }
+    .card-portada-cuotas {
+      font-size: 0.8rem;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+    .card-portada-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 10px;
+      flex: 1;
+    }
 
     .badges-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .stars-badge {
       background: rgba(245, 158, 11, 0.18);
       color: #fcd34d;
       border: 1px solid #f59e0b;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
     .cond-badge {
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
     }
     .cond-badge.NUEVO { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
@@ -297,83 +315,112 @@
       background: rgba(56, 189, 248, 0.15);
       color: #7dd3fc;
       border: 1px solid #0284c7;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
-    .compra-box {
-      background: #0f172a;
-      margin: 0 16px 14px;
-      padding: 14px;
-      border-radius: 10px;
+    /* PAGINA DE DETALLE DEL PRODUCTO (ESTILO MERCADOLIBRE) */
+    .detalle-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
-    .compra-row {
-      display: grid;
-      grid-template-columns: 75px 1fr 110px;
-      gap: 8px;
-      align-items: end;
+    @media (max-width: 820px) { .detalle-layout { grid-template-columns: 1fr; } }
+    .detalle-img-main {
+      width: 100%;
+      max-height: 410px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
     }
-    .compra-botones {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
+    .detalle-compra-panel {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
     }
 
-    /* CAJA DE EDICION PARA VENDEDOR */
-    .vendedor-edit-box {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px dashed var(--blue);
-      margin: 0 16px 14px;
-      padding: 12px;
-      border-radius: 10px;
-    }
-    .vendedor-edit-grid {
+    /* MINIATURAS DE PRODUCTOS SUGERIDOS DEBAJO DEL DETALLE */
+    .sugeridos-grid {
       display: grid;
-      grid-template-columns: 1fr 80px 1fr 1fr auto auto;
-      gap: 6px;
-      align-items: end;
-    }
-    @media (max-width: 620px) { .vendedor-edit-grid { grid-template-columns: 1fr 1fr; } }
-
-    .tabs-box {
-      border-top: 1px solid var(--border);
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.55);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
       gap: 14px;
     }
-    @media (max-width: 600px) { .tabs-box { grid-template-columns: 1fr; } }
+    .mini-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .mini-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .mini-card img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+    .mini-card-body { padding: 10px; }
+    .mini-card-title { font-size: 0.84rem; font-weight: 600; color: var(--text); margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-card-price { font-size: 1rem; font-weight: 800; color: var(--green); }
+
+    /* MODAL / VENTANA DE CARGA DE DATOS DE TARJETA AL COMPRAR */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      z-index: 500;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-overlay.abierto { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .tarjeta-preview {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      color: white;
+    }
+
     .sub-box {
       background: #0f172a;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
+      margin-top: 16px;
     }
-    .sub-box h4 { margin: 0 0 8px; color: var(--blue); font-size: 0.9rem; }
-    .item-lista {
-      font-size: 0.82rem;
-      border-bottom: 1px solid #1e293b;
-      padding: 6px 0;
-    }
+    .sub-box h4 { margin: 0 0 10px; color: var(--blue); font-size: 0.95rem; }
+    .item-lista { font-size: 0.84rem; border-bottom: 1px solid #1e293b; padding: 7px 0; }
     .item-lista:last-child { border-bottom: none; }
-    .respuesta-vendedor {
-      color: #6ee7b7;
-      margin-top: 3px;
-      padding-left: 8px;
-      border-left: 2px solid var(--green);
-    }
-    .preview-img {
-      margin-top: 10px;
-      max-height: 160px;
-      border-radius: 10px;
-      display: none;
-      border: 1px solid var(--border);
-    }
+    .respuesta-vendedor { color: #6ee7b7; margin-top: 3px; padding-left: 8px; border-left: 2px solid var(--green); }
+    .preview-img { margin-top: 10px; max-height: 160px; border-radius: 10px; display: none; border: 1px solid var(--border); }
 
     .ticket-card {
       background: #0f172a;
@@ -392,25 +439,31 @@
       text-align: center;
       padding: 16px;
       border-top: 1px solid var(--border);
-      color: #64748b;
+      background: #303C4A;
+      color: #cbd5e1;
       font-size: 0.82rem;
       margin-top: 30px;
     }
-    footer a { color: #64748b; text-decoration: none; margin-left: 12px; }
-    footer a:hover { color: var(--accent); text-decoration: underline; }
+    footer a { color: var(--accent); text-decoration: none; margin-left: 12px; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 
-  <!-- BARRA DE MENU SUPERIOR CON MENU DESPLEGABLE DE CATEGORIAS Y FILTRADO -->
+  <!-- BARRA DE MENU SUPERIOR (#303C4A) -->
   <nav>
-    <div class="brand" onclick="seleccionarCategoria('TODAS')">🛒 Marketplace Full-Stack V2.0</div>
+    <div class="brand" onclick="seleccionarCategoria('TODAS')">🛒 Marketplace Full-Stack</div>
     <div class="nav-links">
       <button class="nav-btn active" id="tab-tienda" onclick="cambiarSeccion('tienda')">🏪 Tienda</button>
 
-      <!-- 📂 MENU DESPLEGABLE DE CATEGORIAS Y FILTRADO -->
+      <!-- ☰ BOTON HAMBURGUESA PARA FILTRADO AVANZADO -->
+      <button class="btn-hamburguesa" onclick="togglePanelFiltrado()">
+        ☰ Filtrado Avanzado
+      </button>
+
+      <!-- 📂 MENU DESPLEGABLE DE CATEGORIAS -->
       <div class="dropdown">
-        <button class="nav-btn" onclick="toggleDropdownCategorias(event)">📂 Categorías &amp; Filtrado ▾</button>
+        <button class="nav-btn" onclick="toggleDropdownCategorias(event)">📂 Categorías ▾</button>
         <div id="menuCategorias" class="dropdown-menu">
           <div class="dropdown-header">Seleccionar Categoría</div>
           <button class="dropdown-item" onclick="seleccionarCategoria('TODAS')">🌐 Todas las Categorías</button>
@@ -419,9 +472,9 @@
           <button class="dropdown-item" onclick="seleccionarCategoria('Cristalería')">🥂 Cristalería &amp; Vasos</button>
           <button class="dropdown-item" onclick="seleccionarCategoria('Electrónica')">🎧 Electrónica &amp; Audio</button>
           <button class="dropdown-item" onclick="seleccionarCategoria('Hogar')">🏠 Hogar &amp; Otros</button>
-          <div class="dropdown-header">Opciones de Búsqueda</div>
+          <div class="dropdown-header">Filtros por Precio y Estado</div>
           <button class="dropdown-item dropdown-item-filtro" onclick="abrirPanelFiltrado()">
-            🎛️ Filtrado de Productos (Precio / Nuevo o Usado)
+            ☰ Abrir Filtrado (Precio / Nuevo o Usado)
           </button>
         </div>
       </div>
@@ -439,73 +492,86 @@
   <div class="container">
     <div id="alertaGlobal" class="alerta-global"></div>
 
-    <!-- SECCION 1: TIENDA, BANNER, FILTRADO Y CATALOGO -->
-    <div id="sec-tienda" class="seccion visible">
-      <!-- BANNER PROMOCIONAL -->
-      <div class="hero-banner">
+    <!-- ☰ MENU HAMBURGUESA DESPLEGABLE DE FILTRADO AVANZADO -->
+    <div id="panelFiltros" class="panel-filtros">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:var(--blue); font-size:0.95rem;">☰ Filtrado Avanzado de Productos (Elegí Precio, Estado Nuevo/Usado o Categoría)</strong>
         <div>
-          <h1>🔥 Ofertas Oficiales &amp; Compra Protegida</h1>
-          <p>Elegí productos <b>Nuevos o Usados</b>, filtrá por precio o categoría y pagá hasta en 6 cuotas.</p>
-        </div>
-        <div class="hero-badges">
-          <span class="hero-pill">💳 1, 3 y 6 Cuotas</span>
-          <span class="hero-pill">⭐ Reseñas Verificadas</span>
-          <button class="nav-btn" style="border-color:var(--blue); color:var(--blue);" onclick="togglePanelFiltrado()">
-            🎛️ Mostrar / Ocultar Filtrado de Productos
-          </button>
+          <span id="contadorResultados" style="font-size:0.85rem; color:var(--accent); font-weight:700; margin-right:10px;"></span>
+          <button class="nav-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="togglePanelFiltrado()">✖ Cerrar</button>
         </div>
       </div>
+      <div class="filtros-grid">
+        <div>
+          <label style="margin-top:0;">🔍 Buscar producto</label>
+          <input type="text" id="filtro_texto" placeholder="Ej: Gin, Kit, Copa..." oninput="renderizarCatalogo()" />
+        </div>
+        <div>
+          <label style="margin-top:0;">📂 Categoría</label>
+          <select id="filtro_categoria" onchange="renderizarCatalogo()">
+            <option value="TODAS">Todas las categorías</option>
+            <option value="Coctelería">🍸 Coctelería</option>
+            <option value="Bebidas">🍾 Bebidas</option>
+            <option value="Cristalería">🥂 Cristalería</option>
+            <option value="Electrónica">🎧 Electrónica</option>
+            <option value="Hogar">🏠 Hogar</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0;">🏷️ Estado (Nuevo / Usado)</label>
+          <select id="filtro_condicion" onchange="renderizarCatalogo()">
+            <option value="TODOS">Todos (Nuevos y Usados)</option>
+            <option value="NUEVO">✨ Solo NUEVO</option>
+            <option value="USADO">♻️ Solo USADO</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0;">💲 Precio Máximo ($)</label>
+          <input type="number" id="filtro_precio_max" placeholder="Sin límite" oninput="renderizarCatalogo()" />
+        </div>
+        <div>
+          <label style="margin-top:0;">↕️ Ordenar por</label>
+          <select id="filtro_orden" onchange="renderizarCatalogo()">
+            <option value="RECIENTES">Más recientes</option>
+            <option value="MENOR_PRECIO">💲 Menor a Mayor precio</option>
+            <option value="MAYOR_PRECIO">💲 Mayor a Menor precio</option>
+            <option value="MEJOR_PUNTUADOS">⭐ Mejor puntuados</option>
+          </select>
+        </div>
+        <div>
+          <button class="nav-btn" onclick="limpiarFiltros()">🧹 Limpiar</button>
+        </div>
+      </div>
+    </div>
 
-      <!-- PANEL DESPLEGABLE DE FILTRADO DE PRODUCTOS (PRECIO, ESTADO NUEVO/USADO, CATEGORIA) -->
-      <div id="panelFiltros" class="panel-filtros visible">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong style="color:var(--blue); font-size:0.95rem;">🎛️ Filtrado Avanzado de Productos (Elegí Precio, Estado Nuevo/Usado o Categoría)</strong>
-          <span id="contadorResultados" style="font-size:0.85rem; color:var(--accent); font-weight:700;"></span>
+    <!-- SECCION 1: PORTADA DE TIENDA (TARJETAS CLICKEABLES ESTILO MERCADOLIBRE) -->
+    <div id="sec-tienda" class="seccion visible">
+      <div class="hero-banner">
+        <div>
+          <h1>🔥 Productos Publicados — Hacé clic en cualquier producto para ver toda su info</h1>
+          <p>Explorá el catálogo o usá el botón <b>☰ Filtrado Avanzado</b> arriba para filtrar por precio y estado Nuevo/Usado.</p>
         </div>
-        <div class="filtros-grid">
-          <div>
-            <label style="margin-top:0;">🔍 Buscar por nombre</label>
-            <input type="text" id="filtro_texto" placeholder="Ej: Gin, Kit, Copa..." oninput="renderizarCatalogo()" />
-          </div>
-          <div>
-            <label style="margin-top:0;">📂 Categoría</label>
-            <select id="filtro_categoria" onchange="renderizarCatalogo()">
-              <option value="TODAS">Todas las categorías</option>
-              <option value="Coctelería">🍸 Coctelería</option>
-              <option value="Bebidas">🍾 Bebidas</option>
-              <option value="Cristalería">🥂 Cristalería</option>
-              <option value="Electrónica">🎧 Electrónica</option>
-              <option value="Hogar">🏠 Hogar</option>
-            </select>
-          </div>
-          <div>
-            <label style="margin-top:0;">🏷️ Estado (Nuevo / Usado)</label>
-            <select id="filtro_condicion" onchange="renderizarCatalogo()">
-              <option value="TODOS">Todos (Nuevos y Usados)</option>
-              <option value="NUEVO">✨ Solo NUEVO</option>
-              <option value="USADO">♻️ Solo USADO</option>
-            </select>
-          </div>
-          <div>
-            <label style="margin-top:0;">💲 Precio Máximo ($)</label>
-            <input type="number" id="filtro_precio_max" placeholder="Sin límite" oninput="renderizarCatalogo()" />
-          </div>
-          <div>
-            <label style="margin-top:0;">↕️ Ordenar por Precio</label>
-            <select id="filtro_orden" onchange="renderizarCatalogo()">
-              <option value="RECIENTES">Más recientes</option>
-              <option value="MENOR_PRECIO">💲 Menor a Mayor precio</option>
-              <option value="MAYOR_PRECIO">💲 Mayor a Menor precio</option>
-              <option value="MEJOR_PUNTUADOS">⭐ Mejor puntuados</option>
-            </select>
-          </div>
-          <div>
-            <button class="nav-btn" onclick="limpiarFiltros()">🧹 Limpiar</button>
-          </div>
-        </div>
+        <button class="btn-hamburguesa" onclick="togglePanelFiltrado()">
+          ☰ Abrir Filtros
+        </button>
       </div>
 
       <div id="contenedorProductos" class="catalogo-grid"></div>
+    </div>
+
+    <!-- SECCION 1.B: APARTADO DE DETALLE DEL PRODUCTO SELECCIONADO + MINIATURAS SUGERIDAS ABAJO -->
+    <div id="sec-detalle" class="seccion">
+      <button class="nav-btn" style="margin-bottom: 14px; font-size:0.95rem;" onclick="cambiarSeccion('tienda')">
+        ⬅️ Volver al listado de productos
+      </button>
+
+      <div id="contenidoDetalleProducto"></div>
+
+      <!-- CARRUSEL / GRILLA EN MINIATURA DE PRODUCTOS SUGERIDOS DEBAJO -->
+      <div class="panel">
+        <h2>✨ Opciones Sugeridas: Otros productos que también podrían interesarte</h2>
+        <div id="contenedorSugeridos" class="sugeridos-grid"></div>
+      </div>
     </div>
 
     <!-- SECCION 2: CARRITO DE COMPRAS -->
@@ -521,7 +587,7 @@
           </div>
           <div class="grid-2">
             <div>
-              <label>Medio de Pago para todo el Carrito</label>
+              <label>Medio de Pago</label>
               <select id="carrito_metodo" onchange="document.getElementById('carrito_box_cuotas').style.display = this.value === 'CREDITO' ? 'block' : 'none'">
                 <option value="CREDITO">💳 Tarjeta de Crédito</option>
                 <option value="DEBITO">🏧 Tarjeta de Débito</option>
@@ -537,12 +603,12 @@
               </select>
             </div>
           </div>
-          <button class="btn-accent btn-green" onclick="pagarTodoElCarrito()">✅ Confirmar y Pagar Todo el Carrito</button>
+          <button class="btn-accent btn-green" onclick="iniciarCheckoutCarrito()">💳 Continuar a Carga de Datos de Tarjeta</button>
         </div>
       </div>
     </div>
 
-    <!-- SECCION 3: MIS COMPRAS (HISTORIAL DEL CLIENTE) -->
+    <!-- SECCION 3: MIS COMPRAS -->
     <div id="sec-compras" class="seccion">
       <div class="panel" style="max-width: 880px; margin: 0 auto;">
         <h2>📦 Mis Compras Realizadas (Comprobantes)</h2>
@@ -550,10 +616,9 @@
       </div>
     </div>
 
-    <!-- SECCION 4: PANEL PRIVADO DEL DUEÑO / VENDEDOR (PUBLICAR, ALTA VENDEDOR Y CAJA DE VENTAS) -->
+    <!-- SECCION 4: PANEL PRIVADO DEL VENDEDOR -->
     <div id="sec-publicar" class="seccion">
       <div class="grid-2">
-        <!-- COLUMNA 1: PUBLICAR PRODUCTO CON FOTO, CATEGORIA Y ESTADO (NUEVO/USADO) -->
         <div class="panel">
           <h2>📸 1. Publicar Nuevo Producto para la Venta</h2>
           <label>Nombre del Producto</label>
@@ -604,7 +669,6 @@
           <button class="btn-accent" onclick="publicarProducto()">🚀 Publicar Producto en la Tienda</button>
         </div>
 
-        <!-- COLUMNA 2: ALTA DE VENDEDOR + CAJA DE VENTAS -->
         <div>
           <div class="panel">
             <h2>👔 2. Habilitar Nuevo Vendedor Autorizado</h2>
@@ -632,25 +696,25 @@
       </div>
     </div>
 
-    <!-- SECCION 5: REGISTRO PUBLICO Y LOGIN -->
+    <!-- SECCION 5: REGISTRO Y LOGIN -->
     <div id="sec-cuenta" class="seccion">
       <div class="grid-2">
         <div class="panel">
           <h2>✉️ 1. Crear Cuenta de Cliente (Recibís Email de Bienvenida)</h2>
           <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0;">
-            Registrate como <b>COMPRADOR</b> para comprar con tarjeta, usar el carrito, consultar y calificar productos.
+            Al registrarte como <b>COMPRADOR</b>, te enviamos un correo de bienvenida a tu email personal.
           </p>
           <label>Nombre de Usuario</label>
           <input type="text" id="reg_nombre" placeholder="Ej: Lucas_Gamer" />
-          <label>Correo Electrónico</label>
-          <input type="email" id="reg_email" placeholder="Ej: lucas@gmail.com" />
+          <label>Tu Correo Electrónico Personal</label>
+          <input type="email" id="reg_email" placeholder="Ej: tu_correo@gmail.com" />
           <label>Contraseña</label>
           <input type="password" id="reg_pass" placeholder="Mínimo 4 caracteres" />
-          <button class="btn-accent" onclick="registrarUsuario()">✨ Crear Mi Cuenta de Cliente</button>
+          <button class="btn-accent" onclick="registrarUsuario()">✨ Crear Mi Cuenta y Recibir Email</button>
         </div>
 
         <div class="panel">
-          <h2>🔐 2. Iniciar Sesión</h2>
+          <h2>🔐 2. Iniciar Sesión (También recibís aviso en tu Correo)</h2>
           <label>Usuario o Correo Electrónico</label>
           <input type="text" id="log_nombre" placeholder="Nombre o email" />
           <label>Contraseña</label>
@@ -668,8 +732,60 @@
     </div>
   </div>
 
+  <!-- 💳 MODAL / VENTANA DE CARGA DE DATOS DE TARJETA Y ENVIO AL COMPRAR -->
+  <div id="modalPago" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; color:var(--accent); font-size:1.2rem;">💳 Datos de Pago y Facturación</h2>
+        <button class="nav-btn" onclick="cerrarModalPago()">✖</button>
+      </div>
+
+      <div id="resumenOrdenModal" style="background:#0f172a; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.9rem; border:1px solid var(--border);"></div>
+
+      <!-- FORMULARIO DE TARJETA (CREDITO / DEBITO) -->
+      <div id="camposTarjetaModal">
+        <div class="tarjeta-preview">
+          <div style="font-size:0.75rem; color:#93c5fd; text-transform:uppercase;">Tarjeta Segura — Pago Encriptado</div>
+          <div id="vistaNumTarjeta" style="font-size:1.2rem; letter-spacing:2px; font-weight:700; margin:8px 0;">•••• •••• •••• ••••</div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+            <span id="vistaTitularTarjeta">NOMBRE DEL TITULAR</span>
+            <span id="vistaVencTarjeta">MM/AA</span>
+          </div>
+        </div>
+
+        <label>Número de la Tarjeta (16 dígitos)</label>
+        <input type="text" id="tarj_numero" maxlength="19" placeholder="Ej: 4509 1234 5678 9010" oninput="actualizarVistaTarjeta()" />
+
+        <label>Nombre y Apellido (como figura en la tarjeta)</label>
+        <input type="text" id="tarj_titular" placeholder="Ej: MARTIN PALERMO" oninput="actualizarVistaTarjeta()" />
+
+        <div class="grid-2">
+          <div>
+            <label>Vencimiento (MM/AA)</label>
+            <input type="text" id="tarj_venc" maxlength="5" placeholder="Ej: 08/29" oninput="actualizarVistaTarjeta()" />
+          </div>
+          <div>
+            <label>Código de Seguridad (CVV)</label>
+            <input type="password" id="tarj_cvv" maxlength="4" placeholder="123" />
+          </div>
+        </div>
+
+        <label>DNI del Titular</label>
+        <input type="text" id="tarj_dni" placeholder="Ej: 38123456" />
+      </div>
+
+      <label>📍 Dirección de Entrega</label>
+      <input type="text" id="tarj_direccion" placeholder="Calle, Número y Localidad" />
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn-green" style="flex:1; padding:12px; font-size:1rem;" onclick="confirmarPagoConDatos()">🔒 Confirmar Pago Ahora</button>
+        <button class="btn-red" onclick="cerrarModalPago()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <span>🛒 Marketplace Full-Stack V2.0 — Proyecto Final 3 (Node.js + Express + SQLite + JWT + Nodemailer)</span>
+    <span>🛒 Marketplace Full-Stack V3.0 — Proyecto Final 3 (Node.js + Express + SQLite + JWT + Nodemailer)</span>
     <a href="#" onclick="abrirAccesoStaff(event)">🔒 Acceso Staff / Dueño</a>
   </footer>
 
@@ -677,10 +793,11 @@
     let tokenActual = localStorage.getItem('mp_token') || null;
     let usuarioActual = JSON.parse(localStorage.getItem('mp_user') || 'null');
     let todosLosProductos = [];
+    let productoSeleccionadoId = null;
     let carrito = JSON.parse(localStorage.getItem('mp_carrito') || '[]');
     let imagenBase64Seleccionada = '';
+    let ordenPendientePago = null; // Guarda si estamos pagando 1 producto o todo el carrito
 
-    // Cerrar dropdown si hace clic afuera
     window.addEventListener('click', () => {
       document.getElementById('menuCategorias').classList.remove('abierto');
     });
@@ -699,10 +816,8 @@
 
     function abrirPanelFiltrado() {
       cambiarSeccion('tienda');
-      const panel = document.getElementById('panelFiltros');
-      panel.classList.add('visible');
+      document.getElementById('panelFiltros').classList.add('visible');
       document.getElementById('menuCategorias').classList.remove('abierto');
-      document.getElementById('filtro_condicion').focus();
     }
 
     function togglePanelFiltrado() {
@@ -723,13 +838,13 @@
         mostrarAlerta('🚫 Acceso restringido: Solo el Dueño o Vendedores autorizados pueden entrar a este panel.', true);
         return;
       }
-      ['tienda', 'carrito', 'compras', 'publicar', 'cuenta'].forEach(s => {
+      ['tienda', 'detalle', 'carrito', 'compras', 'publicar', 'cuenta'].forEach(s => {
         document.getElementById('sec-' + s).classList.remove('visible');
         const tab = document.getElementById('tab-' + s);
         if (tab) tab.classList.remove('active');
       });
       document.getElementById('sec-' + nombre).classList.add('visible');
-      const activeTab = document.getElementById('tab-' + nombre);
+      const activeTab = document.getElementById('tab-' + (nombre === 'detalle' ? 'tienda' : nombre));
       if (activeTab) activeTab.classList.add('active');
 
       if (nombre === 'carrito') renderizarCarrito();
@@ -749,7 +864,7 @@
       div.className = 'alerta-global ' + (esError ? 'err' : 'ok');
       div.innerHTML = mensaje;
       if (linkCorreo) {
-        div.innerHTML += ` <a href="${linkCorreo}" target="_blank">📩 Abrir Correo de Bienvenida Enviado</a>`;
+        div.innerHTML += ` <a href="${linkCorreo}" target="_blank">📩 Ver Correo Enviado al Cliente</a>`;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -805,7 +920,7 @@
       }
     }
 
-    // 1. REGISTRO Y LOGIN
+    // 1. REGISTRO Y LOGIN (AMBOS ENVIAN CORREO AL CLIENTE)
     async function registrarUsuario() {
       const nombre = document.getElementById('reg_nombre').value.trim();
       const email = document.getElementById('reg_email').value.trim();
@@ -873,7 +988,7 @@
         localStorage.setItem('mp_token', tokenActual);
         localStorage.setItem('mp_user', JSON.stringify(usuarioActual));
         actualizarBarraUsuario();
-        mostrarAlerta(data.mensaje, false);
+        mostrarAlerta(data.mensaje, false, data.linkCorreo);
         cambiarSeccion('tienda');
         cargarProductos();
       }
@@ -928,7 +1043,8 @@
         mostrarAlerta(data.error, true);
       } else {
         mostrarAlerta(data.mensaje, false);
-        cargarProductos();
+        await cargarProductos();
+        abrirDetalleProducto(id);
       }
     }
 
@@ -942,15 +1058,22 @@
         mostrarAlerta(data.error, true);
       } else {
         mostrarAlerta(data.mensaje, false);
-        cargarProductos();
+        await cargarProductos();
+        cambiarSeccion('tienda');
       }
     }
 
-    // 3. CARGAR Y FILTRAR CATALOGO
+    // 3. PORTADA DE PRODUCTOS (TARJETAS CLICKEABLES ESTILO MERCADOLIBRE)
     async function cargarProductos() {
       const res = await fetch('/api/productos');
       todosLosProductos = await res.json();
       renderizarCatalogo();
+      if (productoSeleccionadoId) {
+        const sigue = todosLosProductos.find(p => p.id === productoSeleccionadoId);
+        if (sigue && document.getElementById('sec-detalle').classList.contains('visible')) {
+          abrirDetalleProducto(productoSeleccionadoId);
+        }
+      }
     }
 
     function renderizarCatalogo() {
@@ -974,163 +1097,218 @@
       if (orden === 'MAYOR_PRECIO') filtrados.sort((a, b) => b.precio - a.precio);
       if (orden === 'MEJOR_PUNTUADOS') filtrados.sort((a, b) => Number(b.promedio_estrellas || 0) - Number(a.promedio_estrellas || 0));
 
-      document.getElementById('contadorResultados').textContent = `Mostrando ${filtrados.length} de ${todosLosProductos.length} producto(s)`;
+      document.getElementById('contadorResultados').textContent = `${filtrados.length} de ${todosLosProductos.length} producto(s)`;
 
       const cont = document.getElementById('contenedorProductos');
       cont.innerHTML = '';
 
       if (filtrados.length === 0) {
-        cont.innerHTML = `<div class="panel" style="grid-column: 1 / -1; text-align:center; color:var(--muted);">No se encontraron productos con esos filtros. Tocá "🧹 Limpiar" para ver todos.</div>`;
+        cont.innerHTML = `<div class="panel" style="grid-column: 1 / -1; text-align:center; color:var(--muted);">No se encontraron productos con esos filtros. Tocá "🧹 Limpiar" en el menú de filtros.</div>`;
         return;
       }
 
       filtrados.forEach(p => {
         const catProd = p.categoria || 'Coctelería';
         const condProd = p.condicion || 'NUEVO';
-        const textoEstrellas = p.promedio_estrellas
-          ? `⭐ ${p.promedio_estrellas} (${p.resenas.length})`
-          : '⭐ Sin opiniones';
-
-        let htmlConsultas = p.consultas.map(c => {
-          let bloqueRespuesta = '';
-          if (c.respuesta) {
-            bloqueRespuesta = `<div class="respuesta-vendedor">↳ <b>Vendedor:</b> ${c.respuesta}</div>`;
-          } else if (usuarioActual && usuarioActual.rol === 'VENDEDOR') {
-            bloqueRespuesta = `
-              <div style="display:flex; gap:6px; margin-top:4px;">
-                <input type="text" id="resp_${c.id}" placeholder="Responder..." style="padding:5px; font-size:0.8rem;" />
-                <button class="btn-blue" style="padding:5px 10px; font-size:0.78rem;" onclick="responderConsulta(${c.id})">Responder</button>
-              </div>
-            `;
-          }
-          return `<div class="item-lista"><b>${c.usuario_nombre}:</b> ${c.pregunta}${bloqueRespuesta}</div>`;
-        }).join('') || '<div style="color:#64748b; font-size:0.8rem;">No hay consultas aún.</div>';
-
-        let htmlResenas = p.resenas.map(r => `
-          <div class="item-lista">
-            <span style="color:#fcd34d;">${'⭐'.repeat(r.puntuacion)}</span>
-            <b>${r.comprador_nombre}:</b> ${r.comentario}
-          </div>
-        `).join('') || '<div style="color:#64748b; font-size:0.8rem;">Aún no hay reseñas.</div>';
-
-        // Barra de edición exclusiva para VENDEDOR
-        let barraVendedorHTML = '';
-        if (usuarioActual && usuarioActual.rol === 'VENDEDOR') {
-          barraVendedorHTML = `
-            <div class="vendedor-edit-box">
-              <div style="font-size:0.78rem; color:var(--blue); font-weight:700; margin-bottom:6px;">🛠️ Gestión Rápida Vendedor (Editar Precio, Stock, Categoría, Estado o Eliminar)</div>
-              <div class="vendedor-edit-grid">
-                <div>
-                  <label style="margin:0;">Precio ($)</label>
-                  <input type="number" id="edit_precio_${p.id}" value="${p.precio}" style="padding:6px;" />
-                </div>
-                <div>
-                  <label style="margin:0;">Stock</label>
-                  <input type="number" id="edit_stock_${p.id}" value="${p.stock}" style="padding:6px;" />
-                </div>
-                <div>
-                  <label style="margin:0;">Categoría</label>
-                  <select id="edit_cat_${p.id}" style="padding:6px;">
-                    <option value="Coctelería" ${catProd === 'Coctelería' ? 'selected' : ''}>Coctelería</option>
-                    <option value="Bebidas" ${catProd === 'Bebidas' ? 'selected' : ''}>Bebidas</option>
-                    <option value="Cristalería" ${catProd === 'Cristalería' ? 'selected' : ''}>Cristalería</option>
-                    <option value="Electrónica" ${catProd === 'Electrónica' ? 'selected' : ''}>Electrónica</option>
-                    <option value="Hogar" ${catProd === 'Hogar' ? 'selected' : ''}>Hogar</option>
-                  </select>
-                </div>
-                <div>
-                  <label style="margin:0;">Estado</label>
-                  <select id="edit_cond_${p.id}" style="padding:6px;">
-                    <option value="NUEVO" ${condProd === 'NUEVO' ? 'selected' : ''}>✨ NUEVO</option>
-                    <option value="USADO" ${condProd === 'USADO' ? 'selected' : ''}>♻️ USADO</option>
-                  </select>
-                </div>
-                <button class="btn-blue" style="padding:7px 10px; font-size:0.8rem;" onclick="guardarEdicionProducto(${p.id})">💾 Guardar</button>
-                <button class="btn-red" style="padding:7px 10px; font-size:0.8rem;" onclick="eliminarProducto(${p.id})">🗑️</button>
-              </div>
-            </div>
-          `;
-        }
+        const cuota6 = Math.round(p.precio / 6).toLocaleString('es-AR');
+        const textoEstrellas = p.promedio_estrellas ? `⭐ ${p.promedio_estrellas}` : '⭐ Nuevo';
 
         cont.innerHTML += `
-          <div class="prod-card">
-            <div class="prod-top">
-              <img class="prod-img" src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'" />
-              <div>
-                <div class="badges-row">
-                  <span class="cond-badge ${condProd}">${condProd === 'NUEVO' ? '✨ NUEVO' : '♻️ USADO'}</span>
-                  <span class="cat-badge">📂 ${catProd}</span>
-                  <span class="stars-badge">${textoEstrellas}</span>
-                </div>
-                <h3 class="prod-title">${p.nombre}</h3>
-                <div class="prod-price">$${p.precio.toLocaleString('es-AR')}</div>
-                <div class="prod-meta">🏪 Vendedor: <b>${p.vendedor_nombre}</b> | 📦 Stock: <b>${p.stock} u.</b></div>
-                <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">${p.descripcion}</p>
+          <div class="card-portada" onclick="abrirDetalleProducto(${p.id})">
+            <img class="card-portada-img" src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/300x200?text=Sin+Imagen'" />
+            <div class="card-portada-body">
+              <div class="badges-row">
+                <span class="cond-badge ${condProd}">${condProd === 'NUEVO' ? '✨ NUEVO' : '♻️ USADO'}</span>
+                <span class="cat-badge">${catProd}</span>
+                <span class="stars-badge">${textoEstrellas}</span>
               </div>
-            </div>
-
-            ${barraVendedorHTML}
-
-            <div class="compra-box">
-              <div class="compra-row">
-                <div>
-                  <label style="margin-top:0;">Cant.</label>
-                  <input type="number" id="cant_${p.id}" value="1" min="1" max="${p.stock}" />
-                </div>
-                <div>
-                  <label style="margin-top:0;">Medio de Pago</label>
-                  <select id="pago_${p.id}" onchange="toggleCuotas(${p.id})">
-                    <option value="CREDITO">💳 Tarjeta de Crédito</option>
-                    <option value="DEBITO">🏧 Tarjeta de Débito</option>
-                    <option value="TRANSFERENCIA">🏦 Transferencia</option>
-                  </select>
-                </div>
-                <div id="box_cuotas_${p.id}">
-                  <label style="margin-top:0;">Cuotas</label>
-                  <select id="cuotas_${p.id}">
-                    <option value="1">1 cuota</option>
-                    <option value="3">3 cuotas</option>
-                    <option value="6">6 cuotas</option>
-                  </select>
-                </div>
-              </div>
-              <div class="compra-botones">
-                <button class="btn-green" onclick="comprarProducto(${p.id})">🛍️ Comprar Ahora</button>
-                <button class="btn-purple" onclick="agregarAlCarrito(${p.id})">🛒 Sumar al Carrito</button>
-              </div>
-            </div>
-
-            <div class="tabs-box">
-              <div class="sub-box">
-                <h4>💬 Consultas (${p.consultas.length})</h4>
-                <div style="max-height:125px; overflow-y:auto; margin-bottom:8px;">${htmlConsultas}</div>
-                <div style="display:flex; gap:6px;">
-                  <input type="text" id="preg_${p.id}" placeholder="Consultar al vendedor..." style="padding:6px; font-size:0.8rem;" />
-                  <button class="btn-blue" style="padding:6px 10px; font-size:0.78rem;" onclick="hacerConsulta(${p.id})">Enviar</button>
-                </div>
-              </div>
-
-              <div class="sub-box">
-                <h4>⭐ Opiniones (${p.resenas.length})</h4>
-                <div style="max-height:125px; overflow-y:auto; margin-bottom:8px;">${htmlResenas}</div>
-                <div style="display:flex; gap:6px; margin-bottom:6px;">
-                  <select id="pts_${p.id}" style="width:110px; padding:6px; font-size:0.8rem;">
-                    <option value="5">⭐⭐⭐⭐⭐ (5)</option>
-                    <option value="4">⭐⭐⭐⭐ (4)</option>
-                    <option value="3">⭐⭐⭐ (3)</option>
-                    <option value="2">⭐⭐ (2)</option>
-                    <option value="1">⭐ (1)</option>
-                  </select>
-                  <input type="text" id="com_${p.id}" placeholder="Tu reseña..." style="padding:6px; font-size:0.8rem;" />
-                </div>
-                <button class="btn-accent" style="margin-top:0; padding:6px; font-size:0.78rem;" onclick="dejarResena(${p.id})">
-                  ⭐ Calificar Producto
-                </button>
-              </div>
+              <div class="card-portada-price">$${p.precio.toLocaleString('es-AR')}</div>
+              <div class="card-portada-cuotas">en 6 cuotas de $${cuota6}</div>
+              <h3 class="card-portada-title">${p.nombre}</h3>
+              <button class="btn-blue" style="width:100%; font-size:0.84rem;">🔍 Ver Publicación Completa</button>
             </div>
           </div>
         `;
       });
+    }
+
+    // 4. APARTADO DE DETALLE DEL PRODUCTO + PRODUCTOS SUGERIDOS EN MINIATURA DEBAJO
+    function abrirDetalleProducto(id) {
+      const p = todosLosProductos.find(item => item.id === id);
+      if (!p) return;
+      productoSeleccionadoId = id;
+      cambiarSeccion('detalle');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const catProd = p.categoria || 'Coctelería';
+      const condProd = p.condicion || 'NUEVO';
+      const textoEstrellas = p.promedio_estrellas
+        ? `⭐ ${p.promedio_estrellas} / 5 (${p.resenas.length} opiniones)`
+        : '⭐ Sin calificaciones aún';
+
+      let htmlConsultas = p.consultas.map(c => {
+        let bloqueRespuesta = '';
+        if (c.respuesta) {
+          bloqueRespuesta = `<div class="respuesta-vendedor">↳ <b>Vendedor:</b> ${c.respuesta}</div>`;
+        } else if (usuarioActual && usuarioActual.rol === 'VENDEDOR') {
+          bloqueRespuesta = `
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <input type="text" id="resp_${c.id}" placeholder="Responder..." style="padding:6px; font-size:0.82rem;" />
+              <button class="btn-blue" style="padding:6px 12px; font-size:0.8rem;" onclick="responderConsulta(${c.id})">Responder</button>
+            </div>
+          `;
+        }
+        return `<div class="item-lista"><b>${c.usuario_nombre}:</b> ${c.pregunta}${bloqueRespuesta}</div>`;
+      }).join('') || '<div style="color:#64748b; font-size:0.84rem;">No hay preguntas todavía. ¡Hacé la primera!</div>';
+
+      let htmlResenas = p.resenas.map(r => `
+        <div class="item-lista">
+          <span style="color:#fcd34d;">${'⭐'.repeat(r.puntuacion)}</span>
+          <b>${r.comprador_nombre}:</b> ${r.comentario}
+        </div>
+      `).join('') || '<div style="color:#64748b; font-size:0.84rem;">Este producto aún no tiene reseñas de compradores.</div>';
+
+      let barraVendedorHTML = '';
+      if (usuarioActual && usuarioActual.rol === 'VENDEDOR') {
+        barraVendedorHTML = `
+          <div class="sub-box" style="border-color:var(--blue);">
+            <h4>🛠️ Panel de Edición del Vendedor</h4>
+            <div class="grid-2">
+              <div>
+                <label>Precio ($)</label>
+                <input type="number" id="edit_precio_${p.id}" value="${p.precio}" />
+              </div>
+              <div>
+                <label>Stock</label>
+                <input type="number" id="edit_stock_${p.id}" value="${p.stock}" />
+              </div>
+              <div>
+                <label>Categoría</label>
+                <select id="edit_cat_${p.id}">
+                  <option value="Coctelería" ${catProd === 'Coctelería' ? 'selected' : ''}>Coctelería</option>
+                  <option value="Bebidas" ${catProd === 'Bebidas' ? 'selected' : ''}>Bebidas</option>
+                  <option value="Cristalería" ${catProd === 'Cristalería' ? 'selected' : ''}>Cristalería</option>
+                  <option value="Electrónica" ${catProd === 'Electrónica' ? 'selected' : ''}>Electrónica</option>
+                  <option value="Hogar" ${catProd === 'Hogar' ? 'selected' : ''}>Hogar</option>
+                </select>
+              </div>
+              <div>
+                <label>Estado</label>
+                <select id="edit_cond_${p.id}">
+                  <option value="NUEVO" ${condProd === 'NUEVO' ? 'selected' : ''}>✨ NUEVO</option>
+                  <option value="USADO" ${condProd === 'USADO' ? 'selected' : ''}>♻️ USADO</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button class="btn-blue" style="flex:1;" onclick="guardarEdicionProducto(${p.id})">💾 Guardar Cambios</button>
+              <button class="btn-red" onclick="eliminarProducto(${p.id})">🗑️ Eliminar Publicación</button>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('contenidoDetalleProducto').innerHTML = `
+        <div class="detalle-layout">
+          <!-- COLUMNA IZQUIERDA: FOTO GRANDE, DESCRIPCION, CONSULTAS Y RESEÑAS -->
+          <div>
+            <img class="detalle-img-main" src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/600x400?text=Sin+Imagen'" />
+            <div class="sub-box">
+              <h4>📄 Descripción de la Publicación</h4>
+              <p style="margin:0; color:#e2e8f0; line-height:1.5;">${p.descripcion}</p>
+            </div>
+
+            <div class="sub-box">
+              <h4>💬 Preguntas y Consultas al Vendedor (${p.consultas.length})</h4>
+              <div style="max-height:180px; overflow-y:auto; margin-bottom:10px;">${htmlConsultas}</div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="preg_${p.id}" placeholder="Escribí tu pregunta para el vendedor..." />
+                <button class="btn-blue" onclick="hacerConsulta(${p.id})">Preguntar</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <h4>⭐ Opiniones del Producto (${p.resenas.length})</h4>
+              <div style="max-height:180px; overflow-y:auto; margin-bottom:10px;">${htmlResenas}</div>
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <select id="pts_${p.id}" style="width:135px;">
+                  <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                  <option value="4">⭐⭐⭐⭐ (4)</option>
+                  <option value="3">⭐⭐⭐ (3)</option>
+                  <option value="2">⭐⭐ (2)</option>
+                  <option value="1">⭐ (1)</option>
+                </select>
+                <input type="text" id="com_${p.id}" placeholder="Dejá tu opinión si compraste este producto..." />
+              </div>
+              <button class="btn-accent" style="margin-top:0;" onclick="dejarResena(${p.id})">⭐ Publicar Calificación</button>
+            </div>
+          </div>
+
+          <!-- COLUMNA DERECHA: COMPRA, CUOTAS Y DATOS DEL VENDEDOR -->
+          <div>
+            <div class="detalle-compra-panel">
+              <div class="badges-row" style="margin-bottom:10px;">
+                <span class="cond-badge ${condProd}">${condProd === 'NUEVO' ? '✨ NUEVO' : '♻️ USADO'}</span>
+                <span class="cat-badge">📂 ${catProd}</span>
+                <span class="stars-badge">${textoEstrellas}</span>
+              </div>
+              <h1 style="margin:0 0 10px; font-size:1.5rem;">${p.nombre}</h1>
+              <div style="font-size:2.1rem; font-weight:800; color:var(--green); margin-bottom:6px;">
+                $${p.precio.toLocaleString('es-AR')}
+              </div>
+              <div style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;">
+                🏪 Vendido por: <b style="color:var(--text);">${p.vendedor_nombre}</b> | 📦 Stock disponible: <b style="color:var(--text);">${p.stock} u.</b>
+              </div>
+
+              <label>Cantidad a comprar</label>
+              <input type="number" id="cant_${p.id}" value="1" min="1" max="${p.stock}" />
+
+              <label>Elegí tu Medio de Pago</label>
+              <select id="pago_${p.id}" onchange="toggleCuotas(${p.id})">
+                <option value="CREDITO">💳 Tarjeta de Crédito</option>
+                <option value="DEBITO">🏧 Tarjeta de Débito</option>
+                <option value="TRANSFERENCIA">🏦 Transferencia Bancaria</option>
+              </select>
+
+              <div id="box_cuotas_${p.id}">
+                <label>Seleccionar Cuotas</label>
+                <select id="cuotas_${p.id}">
+                  <option value="1">1 cuota de $${p.precio.toLocaleString('es-AR')}</option>
+                  <option value="3">3 cuotas de $${Math.round(p.precio / 3).toLocaleString('es-AR')}</option>
+                  <option value="6">6 cuotas de $${Math.round(p.precio / 6).toLocaleString('es-AR')}</option>
+                </select>
+              </div>
+
+              <button class="btn-accent btn-green" style="font-size:1.05rem; padding:12px;" onclick="iniciarCheckoutIndividual(${p.id})">
+                🛍️ Comprar Ahora (Cargar Datos de Tarjeta)
+              </button>
+              <button class="btn-accent btn-purple" style="margin-top:10px;" onclick="agregarAlCarrito(${p.id})">
+                🛒 Agregar al Carrito
+              </button>
+            </div>
+
+            ${barraVendedorHTML}
+          </div>
+        </div>
+      `;
+
+      // Renderizar miniaturas sugeridas debajo (los demás productos)
+      const sugeridos = todosLosProductos.filter(item => item.id !== id);
+      const divSug = document.getElementById('contenedorSugeridos');
+      if (sugeridos.length === 0) {
+        divSug.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No hay otros productos publicados por el momento.</p>';
+      } else {
+        divSug.innerHTML = sugeridos.map(s => `
+          <div class="mini-card" onclick="abrirDetalleProducto(${s.id})">
+            <img src="${s.imagen}" alt="${s.nombre}" onerror="this.src='https://via.placeholder.com/200x120?text=Producto'" />
+            <div class="mini-card-body">
+              <span class="cond-badge ${s.condicion || 'NUEVO'}">${s.condicion || 'NUEVO'}</span>
+              <div class="mini-card-title">${s.nombre}</div>
+              <div class="mini-card-price">$${s.precio.toLocaleString('es-AR')}</div>
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
     function toggleCuotas(id) {
@@ -1138,11 +1316,130 @@
       document.getElementById('box_cuotas_' + id).style.display = metodo === 'CREDITO' ? 'block' : 'none';
     }
 
-    // 4. CARRITO DE COMPRAS
+    // 5. MODAL DE CHECKOUT Y CARGA DE DATOS DE TARJETA
+    function iniciarCheckoutIndividual(producto_id) {
+      if (!tokenActual) {
+        mostrarAlerta('🔒 Iniciá sesión o creá tu cuenta de cliente para realizar la compra.', true);
+        cambiarSeccion('cuenta');
+        return;
+      }
+      const prod = todosLosProductos.find(p => p.id === producto_id);
+      const cantidad = Number(document.getElementById('cant_' + producto_id).value) || 1;
+      const metodo_pago = document.getElementById('pago_' + producto_id).value;
+      const cuotas = Number(document.getElementById('cuotas_' + producto_id).value) || 1;
+
+      ordenPendientePago = {
+        tipo: 'INDIVIDUAL',
+        items: [{ producto_id, nombre: prod.nombre, precio: prod.precio, cantidad }],
+        metodo_pago,
+        cuotas
+      };
+      abrirModalPago();
+    }
+
+    function iniciarCheckoutCarrito() {
+      if (!tokenActual) {
+        mostrarAlerta('🔒 Iniciá sesión para pagar tu carrito.', true);
+        cambiarSeccion('cuenta');
+        return;
+      }
+      const metodo_pago = document.getElementById('carrito_metodo').value;
+      const cuotas = Number(document.getElementById('carrito_cuotas').value) || 1;
+
+      ordenPendientePago = {
+        tipo: 'CARRITO',
+        items: carrito,
+        metodo_pago,
+        cuotas
+      };
+      abrirModalPago();
+    }
+
+    function abrirModalPago() {
+      const total = ordenPendientePago.items.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+      const valorCuota = Math.round(total / ordenPendientePago.cuotas);
+      const esTarjeta = ordenPendientePago.metodo_pago === 'CREDITO' || ordenPendientePago.metodo_pago === 'DEBITO';
+
+      document.getElementById('camposTarjetaModal').style.display = esTarjeta ? 'block' : 'none';
+      document.getElementById('resumenOrdenModal').innerHTML = `
+        <div>🛍️ <b>Resumen:</b> ${ordenPendientePago.items.map(i => `${i.cantidad}x ${i.nombre}`).join(', ')}</div>
+        <div style="margin-top:4px;">💳 <b>Medio:</b> ${ordenPendientePago.metodo_pago} ${ordenPendientePago.metodo_pago === 'CREDITO' ? `(${ordenPendientePago.cuotas} cuota/s de $${valorCuota.toLocaleString('es-AR')})` : ''}</div>
+        <div style="margin-top:4px; color:var(--green); font-size:1.1rem;">💰 <b>Total a debitar: $${total.toLocaleString('es-AR')}</b></div>
+      `;
+      document.getElementById('modalPago').classList.add('abierto');
+    }
+
+    function cerrarModalPago() {
+      document.getElementById('modalPago').classList.remove('abierto');
+    }
+
+    function actualizarVistaTarjeta() {
+      const num = document.getElementById('tarj_numero').value.trim() || '•••• •••• •••• ••••';
+      const tit = (document.getElementById('tarj_titular').value.trim() || 'NOMBRE DEL TITULAR').toUpperCase();
+      const venc = document.getElementById('tarj_venc').value.trim() || 'MM/AA';
+      document.getElementById('vistaNumTarjeta').textContent = num;
+      document.getElementById('vistaTitularTarjeta').textContent = tit;
+      document.getElementById('vistaVencTarjeta').textContent = venc;
+    }
+
+    async function confirmarPagoConDatos() {
+      if (!ordenPendientePago) return;
+      const esTarjeta = ordenPendientePago.metodo_pago === 'CREDITO' || ordenPendientePago.metodo_pago === 'DEBITO';
+      const num = document.getElementById('tarj_numero').value.replace(/\s+/g, '');
+      const tit = document.getElementById('tarj_titular').value.trim();
+      const venc = document.getElementById('tarj_venc').value.trim();
+      const cvv = document.getElementById('tarj_cvv').value.trim();
+      const dni = document.getElementById('tarj_dni').value.trim();
+      const dir = document.getElementById('tarj_direccion').value.trim();
+
+      if (esTarjeta && (num.length < 12 || !tit || !venc || cvv.length < 3 || !dni)) {
+        alert('Por favor completá los datos de tu tarjeta (Número, Titular, Vencimiento, CVV y DNI).');
+        return;
+      }
+      if (!dir) {
+        alert('Por favor ingresá la dirección de entrega.');
+        return;
+      }
+
+      let ultimoMensaje = '';
+      for (const item of ordenPendientePago.items) {
+        const res = await fetch('/api/comprar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'authorization': tokenActual },
+          body: JSON.stringify({
+            producto_id: item.producto_id,
+            cantidad: item.cantidad,
+            metodo_pago: ordenPendientePago.metodo_pago,
+            cuotas: ordenPendientePago.cuotas
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          cerrarModalPago();
+          mostrarAlerta(data.error, true);
+          return;
+        }
+        ultimoMensaje = data.mensaje;
+      }
+
+      const ultimos4 = esTarjeta ? ` (Tarjeta terminada en ${num.slice(-4)})` : '';
+      cerrarModalPago();
+
+      if (ordenPendientePago.tipo === 'CARRITO') {
+        carrito = [];
+        localStorage.setItem('mp_carrito', '[]');
+        actualizarBarraUsuario();
+      }
+      await cargarProductos();
+      mostrarAlerta(`✅ ${ultimoMensaje}${ultimos4} — Envío a: ${dir}`);
+    }
+
+    // 6. CARRITO, MIS COMPRAS, CONSULTAS Y RESEÑAS
     function agregarAlCarrito(producto_id) {
       const prod = todosLosProductos.find(p => p.id === producto_id);
       if (!prod) return;
-      const cant = Number(document.getElementById('cant_' + producto_id).value) || 1;
+      const inputCant = document.getElementById('cant_' + producto_id);
+      const cant = inputCant ? (Number(inputCant.value) || 1) : 1;
 
       const existente = carrito.find(item => item.producto_id === producto_id);
       if (existente) {
@@ -1172,7 +1469,7 @@
       const div = document.getElementById('listaCarrito');
       const cajaPago = document.getElementById('cajaPagoCarrito');
       if (carrito.length === 0) {
-        div.innerHTML = '<p style="color:var(--muted); text-align:center;">Tu carrito está vacío. Agregá productos desde la Tienda.</p>';
+        div.innerHTML = '<p style="color:var(--muted); text-align:center;">Tu carrito está vacío. Hacé clic en cualquier producto de la Tienda para agregarlo.</p>';
         cajaPago.style.display = 'none';
         return;
       }
@@ -1198,45 +1495,13 @@
       document.getElementById('totalCarrito').textContent = '$' + total.toLocaleString('es-AR');
     }
 
-    async function pagarTodoElCarrito() {
-      if (!tokenActual) {
-        mostrarAlerta('Debés iniciar sesión para pagar tu carrito.', true);
-        cambiarSeccion('cuenta');
-        return;
-      }
-      const metodo_pago = document.getElementById('carrito_metodo').value;
-      const cuotas = document.getElementById('carrito_cuotas').value;
-
-      for (const item of carrito) {
-        const res = await fetch('/api/comprar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'authorization': tokenActual },
-          body: JSON.stringify({ producto_id: item.producto_id, cantidad: item.cantidad, metodo_pago, cuotas })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          mostrarAlerta(data.error, true);
-          return;
-        }
-      }
-      carrito = [];
-      localStorage.setItem('mp_carrito', '[]');
-      actualizarBarraUsuario();
-      await cargarProductos();
-      cambiarSeccion('compras');
-      mostrarAlerta('🎉 ¡Compra de todo el carrito realizada con éxito! Acá tenés tus comprobantes.');
-    }
-
-    // 5. MIS COMPRAS Y CAJA DE VENTAS ADMIN
     async function cargarMisCompras() {
       const div = document.getElementById('listaMisCompras');
       if (!tokenActual) {
         div.innerHTML = '<p style="color:var(--muted); text-align:center;">Iniciá sesión para ver tu historial de compras.</p>';
         return;
       }
-      const res = await fetch('/api/mis-compras', {
-        headers: { 'authorization': tokenActual }
-      });
+      const res = await fetch('/api/mis-compras', { headers: { 'authorization': tokenActual } });
       const compras = await res.json();
       if (!res.ok || compras.length === 0) {
         div.innerHTML = '<p style="color:var(--muted); text-align:center;">Aún no registrás compras con esta cuenta.</p>';
@@ -1257,9 +1522,7 @@
 
     async function cargarVentasAdmin() {
       if (!tokenActual || !usuarioActual || usuarioActual.rol !== 'VENDEDOR') return;
-      const res = await fetch('/api/admin/ventas', {
-        headers: { 'authorization': tokenActual }
-      });
+      const res = await fetch('/api/admin/ventas', { headers: { 'authorization': tokenActual } });
       const data = await res.json();
       if (!res.ok) return;
       document.getElementById('cajaTotalRecaudado').textContent = '$' + Number(data.totalRecaudado).toLocaleString('es-AR');
@@ -1276,26 +1539,6 @@
       `).join('');
     }
 
-    // 6. COMPRAR DIRECTO, CONSULTAR Y PUNTUAR
-    async function comprarProducto(producto_id) {
-      const cantidad = document.getElementById('cant_' + producto_id).value;
-      const metodo_pago = document.getElementById('pago_' + producto_id).value;
-      const cuotas = document.getElementById('cuotas_' + producto_id).value;
-
-      const res = await fetch('/api/comprar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'authorization': tokenActual || '' },
-        body: JSON.stringify({ producto_id, cantidad, metodo_pago, cuotas })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        mostrarAlerta(data.error, true);
-      } else {
-        mostrarAlerta(data.mensaje, false);
-        cargarProductos();
-      }
-    }
-
     async function hacerConsulta(producto_id) {
       const pregunta = document.getElementById('preg_' + producto_id).value.trim();
       const res = await fetch('/api/consultas', {
@@ -1308,7 +1551,7 @@
         mostrarAlerta(data.error, true);
       } else {
         mostrarAlerta(data.mensaje, false);
-        cargarProductos();
+        await cargarProductos();
       }
     }
 
@@ -1324,7 +1567,7 @@
         mostrarAlerta(data.error, true);
       } else {
         mostrarAlerta(data.mensaje, false);
-        cargarProductos();
+        await cargarProductos();
       }
     }
 
@@ -1342,7 +1585,7 @@
         mostrarAlerta(data.error, true);
       } else {
         mostrarAlerta(data.mensaje, false);
-        cargarProductos();
+        await cargarProductos();
       }
     }
 

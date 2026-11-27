@@ -76,48 +76,61 @@ db.exec(`
     
 `);
 
-// 2. Función para Enviar Correo de Bienvenida con Nodemailer
-
-async function enviarCorreoBienvenida(nombre, email, rol) {
+// 2. Función para Enviar Correo al Cliente (al Registrarse o al Iniciar Sesión)
+async function enviarCorreoBienvenida(nombre, email, rol, tipo = 'REGISTRO') {
     try {
-        // Crea una bandeja de correo de prueba real (Ethereal) si no hay Gmail en .env
-        const cuentaPrueba = await nodemailer.createTestAccount();
-        const transporter = nodemailer.createTransport({
-            host: cuentaPrueba.smtp.host,
-            port: cuentaPrueba.smtp.port,
-            secure: cuentaPrueba.smtp.secure,
-            auth: {
-                user: cuentaPrueba.user,
-                pass: cuentaPrueba.pass
-            }
-        });
-
-        const textoRol = rol === 'VENDEDOR'
-            ? 'Ya podés publicar tus productos con foto, definir stock y responder consultas.'
-            : 'Ya podés comprar con tarjeta de crédito/débito, hacer consultas y calificar productos.';
-
+        let transporter;
+        let usandoGmailReal = false;
+        if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+            usandoGmailReal = true;
+            transporter = nodemailer.createTransport({
+                service: 'gmail',
+                auth: {
+                    user: process.env.EMAIL_USER,
+                    pass: process.env.EMAIL_PASS
+                }
+            });
+        } else {
+            const cuentaPrueba = await nodemailer.createTestAccount();
+            transporter = nodemailer.createTransport({
+                host: cuentaPrueba.smtp.host,
+                port: cuentaPrueba.smtp.port,
+                secure: cuentaPrueba.smtp.secure,
+                auth: {
+                    user: cuentaPrueba.user,
+                    pass: cuentaPrueba.pass
+                }
+            });
+        }
+        const asunto = tipo === 'LOGIN'
+            ? `👋 ¡Hola de nuevo ${nombre}! Ingresaste a nuestro Marketplace`
+            : `🎉 ¡Bienvenido/a ${nombre} a nuestro Marketplace!`;
+        const mensajePrincipal = tipo === 'LOGIN'
+            ? `Acabás de iniciar sesión en tu cuenta con perfil de <b>${rol}</b>. ¡Qué alegría tenerte de vuelta!`
+            : `Tu cuenta fue creada con éxito con el perfil de <b>${rol}</b>. ¡Gracias por sumarte!`;
         const info = await transporter.sendMail({
-            from: '"Marketplace de Tomás 🛒" <bienvenida@marketplacetomas.com>',
+            from: `"Marketplace de Tomás 🛒" <${process.env.EMAIL_USER || 'bienvenida@marketplacetomas.com'}>`,
             to: email,
-            subject: `🎉 ¡Bienvenido/a ${nombre} a nuestro Marketplace!`,
+            subject: asunto,
             html: `
-            <div style="font-family: Arial, sans-serif; padding: 20px; background: #0f172a; color: #f8fafc; border-radius: 12px;">
-                <h2 style="color: #f59e0b;">¡Hola ${nombre}! 👋</h2>
-                <p>Tu cuenta fue creada con éxito con el perfil de <b>${rol}</b>.</p>
-                <p>${textoRol}</p>
-                <hr style="border-color: #334155;" />
-                <small style="color: #94a3b8;">Correo enviado automáticamente por el Backend Node.js de Tomás.</small>
-            </div>
-           `
+        <div style="font-family: Arial, sans-serif; padding: 20px; background: #0f172a; color: #f8fafc; border-radius: 12px;">
+          <h2 style="color: #f59e0b;">¡Hola ${nombre}! 👋</h2>
+          <p>${mensajePrincipal}</p>
+          <hr style="border-color: #334155;" />
+          <small style="color: #94a3b8;">Correo enviado automáticamente a ${email} por el Marketplace de Tomás.</small>
+        </div>
+      `
         });
-
-
-        const urlVistaPrevia = nodemailer.getTestMessageUrl(info);
-        console.log(`📩 Correo de bienvenida enviado a ${email}. Ver correo: ${urlVistaPrevia}`);
-        return urlVistaPrevia;
-
+        if (usandoGmailReal) {
+            console.log(`✅ Correo REAL (${tipo}) enviado al cliente: ${email}`);
+            return null;
+        } else {
+            const urlVistaPrevia = nodemailer.getTestMessageUrl(info);
+            console.log(`📩 Correo (${tipo}) enviado a ${email}. Ver correo: ${urlVistaPrevia}`);
+            return urlVistaPrevia;
+        }
     } catch (err) {
-        console.log('⚠️ Aviso de correo (modo local):', err.message);
+        console.log('⚠️ Aviso de correo:', err.message);
         return null;
     }
 }
@@ -241,7 +254,7 @@ app.post('/api/admin/crear-vendedor', verificarToken, async (req, res) => {
 
 
 
-// 7. POST /api/login - Iniciar sesión (con nombre o email)
+// 7. POST /api/login - Iniciar sesión y enviar correo de bienvenida al cliente
 app.post('/api/login', async (req, res) => {
     const { nombre, password } = req.body;
     const user = db.prepare('SELECT * FROM usuarios WHERE nombre = ? OR email = ?').get(nombre, nombre);
@@ -252,14 +265,16 @@ app.post('/api/login', async (req, res) => {
     if (!coincide) {
         return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     }
+    // 📩 Enviamos el correo al email del cliente también cuando inicia sesión
+    const linkCorreo = await enviarCorreoBienvenida(user.nombre, user.email, user.rol, 'LOGIN');
     const token = jwt.sign({ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol }, JWT_SECRET, { expiresIn: '4h' });
     res.json({
-        mensaje: `Sesión iniciada como ${user.nombre} (${user.rol})`,
+        mensaje: `¡Bienvenido de nuevo, ${user.nombre}! Se envió el aviso de ingreso a tu correo (${user.email}).`,
+        linkCorreo,
         token,
         usuario: { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol }
     });
 });
-
 
 // 8. GET /api/productos - Listar catálogo con vendedor, promedio de estrellas, consultas y reseñas
 
