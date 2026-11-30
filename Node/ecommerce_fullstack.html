@@ -2,8 +2,19 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🛒 Marketplace Full-Stack V3.0 - Proyecto Final 3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🛒 Marketplace App - iOS &amp; Android</title>
+
+  <!-- 🍎 ETIQUETAS OFICIALES PARA APP MOVIL EN IPHONE (iOS) Y ANDROID (PWA) -->
+  <meta name="theme-color" content="#303C4A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marketplace" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png" />
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png" />
+  <link rel="manifest" id="pwa-manifest" />
+
   <style>
     :root {
       --bg: #BFD7E3;
@@ -446,6 +457,43 @@
     }
     footer a { color: var(--accent); text-decoration: none; margin-left: 12px; font-weight: 600; }
     footer a:hover { text-decoration: underline; }
+
+    /* 📱 BARRA INFERIOR TACTIL TIPO APP NATIVA (IPHONE & ANDROID) */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #303C4A;
+      border-top: 1px solid #475569;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 400;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .mob-tab {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .mob-tab span.ico { font-size: 1.25rem; }
+    .mob-tab.active { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: 72px; }
+      .mobile-bottom-nav { display: flex; }
+      input, select, textarea { font-size: 16px !important; } /* Evita auto-zoom en iPhone */
+    }
   </style>
 </head>
 <body>
@@ -483,6 +531,7 @@
       <button class="nav-btn" id="tab-compras" onclick="cambiarSeccion('compras')">📦 Mis Compras</button>
       <button class="nav-btn nav-btn-staff" id="tab-publicar" onclick="cambiarSeccion('publicar')">🔐 Panel Vendedor / Caja</button>
       <button class="nav-btn" id="tab-cuenta" onclick="cambiarSeccion('cuenta')">👤 Mi Cuenta</button>
+      <button class="nav-btn" style="border-color:var(--green); color:#6ee7b7;" onclick="abrirModalInstalarApp()">📲 Instalar App</button>
     </div>
     <div class="user-status" id="estadoUsuario">
       <span>Sin sesión</span>
@@ -784,6 +833,63 @@
     </div>
   </div>
 
+  <!-- 📲 MODAL DE INSTALACION COMO APP MOVIL (IPHONE iOS Y ANDROID) -->
+  <div id="modalInstalarApp" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; color:var(--accent); font-size:1.2rem;">📲 Instalar como App en tu Celular</h2>
+        <button class="nav-btn" onclick="document.getElementById('modalInstalarApp').classList.remove('abierto')">✖</button>
+      </div>
+
+      <div id="btnInstalarAndroidNativo" style="display:none; margin-bottom:16px;">
+        <button class="btn-accent btn-green" style="margin-top:0; font-size:1.05rem; padding:14px;" onclick="dispararInstalacionAndroid()">
+          🤖 Instalar App Directo en Android (1 Clic)
+        </button>
+      </div>
+
+      <div style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid var(--blue); margin-bottom:12px;">
+        <h3 style="margin:0 0 8px; color:var(--blue); font-size:1rem;">🍎 En iPhone (iOS - Safari):</h3>
+        <ol style="margin:0; padding-left:20px; color:#e2e8f0; font-size:0.88rem; line-height:1.6;">
+          <li>Abrí esta página desde el navegador <b>Safari</b> de tu iPhone.</li>
+          <li>Tocá el botón <b>Compartir</b> abajo en el centro (el cuadrado con la flecha hacia arriba <b>[↑]</b>).</li>
+          <li>Deslizá hacia abajo y tocá <b>"Agregar a inicio"</b> (<i>Add to Home Screen</i>).</li>
+          <li>Tocá <b>"Agregar"</b> arriba a la derecha. ¡Listo! Ya tenés el ícono de la App a pantalla completa sin pasar por la App Store.</li>
+        </ol>
+      </div>
+
+      <div style="background:#0f172a; padding:14px; border-radius:12px; border:1px solid var(--green);">
+        <h3 style="margin:0 0 8px; color:var(--green); font-size:1rem;">🤖 En Android (Chrome):</h3>
+        <ol style="margin:0; padding-left:20px; color:#e2e8f0; font-size:0.88rem; line-height:1.6;">
+          <li>Tocá los <b>3 puntitos (⋮)</b> arriba a la derecha en Chrome.</li>
+          <li>Elegí <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla principal"</b>.</li>
+          <li>Confirmá y se instalará con su propio ícono en tu menú de aplicaciones.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 BARRA DE NAVEGACION INFERIOR FIJA PARA CELULARES (IPHONE Y ANDROID) -->
+  <div class="mobile-bottom-nav">
+    <button class="mob-tab active" id="mob-tienda" onclick="cambiarSeccion('tienda')">
+      <span class="ico">🏪</span><span>Tienda</span>
+    </button>
+    <button class="mob-tab" onclick="abrirPanelFiltrado()">
+      <span class="ico">☰</span><span>Filtros</span>
+    </button>
+    <button class="mob-tab" id="mob-carrito" onclick="cambiarSeccion('carrito')">
+      <span class="ico">🛒</span><span>Carrito (<b id="mobBadgeCarrito">0</b>)</span>
+    </button>
+    <button class="mob-tab" id="mob-compras" onclick="cambiarSeccion('compras')">
+      <span class="ico">📦</span><span>Compras</span>
+    </button>
+    <button class="mob-tab" id="mob-cuenta" onclick="cambiarSeccion('cuenta')">
+      <span class="ico">👤</span><span>Cuenta</span>
+    </button>
+    <button class="mob-tab" onclick="abrirModalInstalarApp()">
+      <span class="ico">📲</span><span>App</span>
+    </button>
+  </div>
+
   <footer>
     <span>🛒 Marketplace Full-Stack V3.0 — Proyecto Final 3 (Node.js + Express + SQLite + JWT + Nodemailer)</span>
     <a href="#" onclick="abrirAccesoStaff(event)">🔒 Acceso Staff / Dueño</a>
@@ -842,10 +948,15 @@
         document.getElementById('sec-' + s).classList.remove('visible');
         const tab = document.getElementById('tab-' + s);
         if (tab) tab.classList.remove('active');
+        const mobTab = document.getElementById('mob-' + s);
+        if (mobTab) mobTab.classList.remove('active');
       });
       document.getElementById('sec-' + nombre).classList.add('visible');
-      const activeTab = document.getElementById('tab-' + (nombre === 'detalle' ? 'tienda' : nombre));
+      const targetTab = nombre === 'detalle' ? 'tienda' : nombre;
+      const activeTab = document.getElementById('tab-' + targetTab);
       if (activeTab) activeTab.classList.add('active');
+      const activeMobTab = document.getElementById('mob-' + targetTab);
+      if (activeMobTab) activeMobTab.classList.add('active');
 
       if (nombre === 'carrito') renderizarCarrito();
       if (nombre === 'compras') cargarMisCompras();
@@ -872,7 +983,10 @@
     function actualizarBarraUsuario() {
       const div = document.getElementById('estadoUsuario');
       const btnStaff = document.getElementById('tab-publicar');
-      document.getElementById('badgeCarrito').textContent = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+      const cantTotalCarrito = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+      document.getElementById('badgeCarrito').textContent = cantTotalCarrito;
+      const mobBadge = document.getElementById('mobBadgeCarrito');
+      if (mobBadge) mobBadge.textContent = cantTotalCarrito;
 
       if (!usuarioActual) {
         div.innerHTML = '<span>🔓 Visitante</span>';
@@ -1591,6 +1705,44 @@
 
     actualizarBarraUsuario();
     cargarProductos();
+
+    // 📱 CONFIGURACION PWA UNIVERSAL (MANIFEST + INSTALADOR ANDROID & iOS)
+    const manifestData = {
+      name: "Marketplace Full-Stack",
+      short_name: "Marketplace",
+      start_url: "/",
+      display: "standalone",
+      background_color: "#303C4A",
+      theme_color: "#303C4A",
+      icons: [
+        {
+          src: "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",
+          sizes: "512x512",
+          type: "image/png"
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+    let eventoInstalacionAndroid = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      eventoInstalacionAndroid = e;
+      document.getElementById('btnInstalarAndroidNativo').style.display = 'block';
+    });
+
+    function abrirModalInstalarApp() {
+      document.getElementById('modalInstalarApp').classList.add('abierto');
+    }
+
+    async function dispararInstalacionAndroid() {
+      if (!eventoInstalacionAndroid) return;
+      eventoInstalacionAndroid.prompt();
+      await eventoInstalacionAndroid.userChoice;
+      eventoInstalacionAndroid = null;
+      document.getElementById('modalInstalarApp').classList.remove('abierto');
+    }
   </script>
 </body>
 </html>
