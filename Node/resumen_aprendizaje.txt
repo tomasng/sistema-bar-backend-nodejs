@@ -1204,3 +1204,22 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
        `VENDEDOR`, permitiendo comunicación en tiempo real entre múltiples dispositivos
        conectados a la nube.
 
+================================================================================
+
+40. PROTECCIÓN DE PROPIEDAD INTELECTUAL (`.gitignore`) Y ARQUITECTURA FINTECH ESCROW
+--------------------------------------------------------------------------------
+1. Blindaje de Proyectos Comerciales Privados con `.gitignore`:
+   - Cuando se desarrolla un producto comercial propio dentro de un entorno que
+     también sincroniza con un repositorio público de portafolio, se deben declarar
+     los patrones de archivos confidenciales y carpetas de backups privados dentro
+     de `.gitignore` **antes** de crear los archivos de código.
+   - El comando `git status -s` permite auditar y confirmar que Git ignore por
+     completo los archivos privados antes de realizar cualquier `git add .` o `git push`.
+
+2. Patrón FinTech de Retención en Garantía (*Escrow*) y Reembolsos Automáticos:
+   - **Billetera Virtual + Escrow**: El dinero abonado por los participantes se
+     descuenta de su `saldo` disponible pero no se acredita de inmediato al vendedor,
+     sino que permanece retenido en un pozo de garantía (`pozo_retenido`) hasta que
+     se cumpla la condición de entrega/aceptación, o se reembolsa automáticamente
+     al `saldo` de cada comprador si no se alcanza la meta mínima pactada.
+

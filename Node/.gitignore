@@ -3,3 +3,11 @@ node_modules
 .env
 
 /generated/prisma
+
+# 🔒 PROYECTO PRIVADO SORTEAME (No subir al GitHub público)
+*sorteame*
+app28_sorteame.js
+sorteame_fullstack.html
+sorteame_proyecto4.db
+../ROADMAP_2.0_SORTEAME.md
+../Backups_Privados_Sorteame/

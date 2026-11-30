@@ -644,3 +644,31 @@
      Postulaciones** (o seguir sumando funciones a la App si el usuario lo desea).
 
 ================================================================================
+
+[30/11/2026 - Configuración de Entorno Privado (.gitignore), Bóveda de Respaldo Local y Diseño de Arquitectura FinTech Escrow (Proyecto 4 Privado)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Definió los requerimientos de su próximo proyecto personal comercial
+     (App Móvil FinTech con Billetera Virtual, retención de fondos en garantía
+     *Escrow*, verificación de identidad con DNI y cámara, contraseñas de alta
+     seguridad y reglas temporales de cancelación/reembolso) y solicitó que todo
+     su código, base de datos y su nuevo **Roadmap 2.0** se mantengan **100% privados**
+     (sin publicarse en el perfil público de GitHub ni en Render).
+   - Mr Charly: Configuró `.gitignore` (en la raíz y en `Node/.gitignore`) para
+     excluir del repositorio público todos los archivos del proyecto privado, su
+     `ROADMAP_2.0` y la carpeta de copias de seguridad locales, verificando con
+     `git status` que ningún archivo confidencial quede expuesto.
+   - Mr Charly: Creó el `ROADMAP_2.0` privado con la guía paso a paso de las 5 fases
+     y guardó el respaldo completo de la sesión en la bóveda privada local.
+
+2. Archivos Actualizados en la Sesión:
+   - .gitignore y Node/.gitignore: Reglas de exclusión para proteger la propiedad
+     intelectual del Proyecto 4 privado.
+   - ROADMAP_2.0 (Privado - excluido de Git público) y Bóveda de Backups Privados.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Iniciar la codificación del **Bloque 1** del Proyecto 4 privado siguiendo la
+     Fase 1 del `ROADMAP_2.0` privado.
+
+================================================================================
