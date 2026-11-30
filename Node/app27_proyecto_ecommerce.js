@@ -78,13 +78,16 @@ db.exec(`
 
 // 2. Función para Enviar Correo al Cliente (al Registrarse o al Iniciar Sesión)
 async function enviarCorreoBienvenida(nombre, email, rol, tipo = 'REGISTRO') {
-    try {
+    const intentoCorreo = async () => {
         let transporter;
         let usandoGmailReal = false;
         if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
             usandoGmailReal = true;
             transporter = nodemailer.createTransport({
                 service: 'gmail',
+                connectionTimeout: 2500,
+                greetingTimeout: 2500,
+                socketTimeout: 2500,
                 auth: {
                     user: process.env.EMAIL_USER,
                     pass: process.env.EMAIL_PASS
@@ -96,6 +99,9 @@ async function enviarCorreoBienvenida(nombre, email, rol, tipo = 'REGISTRO') {
                 host: cuentaPrueba.smtp.host,
                 port: cuentaPrueba.smtp.port,
                 secure: cuentaPrueba.smtp.secure,
+                connectionTimeout: 2500,
+                greetingTimeout: 2500,
+                socketTimeout: 2500,
                 auth: {
                     user: cuentaPrueba.user,
                     pass: cuentaPrueba.pass
@@ -129,6 +135,13 @@ async function enviarCorreoBienvenida(nombre, email, rol, tipo = 'REGISTRO') {
             console.log(`📩 Correo (${tipo}) enviado a ${email}. Ver correo: ${urlVistaPrevia}`);
             return urlVistaPrevia;
         }
+    };
+
+    try {
+        const timeout = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Tiempo máximo de espera SMTP alcanzado (2.5s)')), 2500)
+        );
+        return await Promise.race([intentoCorreo(), timeout]);
     } catch (err) {
         console.log('⚠️ Aviso de correo:', err.message);
         return null;
