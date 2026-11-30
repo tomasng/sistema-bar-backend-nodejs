@@ -601,3 +601,46 @@
      punto del Roadmap: **Armado de CV, LinkedIn y Postulaciones**.
 
 ================================================================================
+
+[29/11/2026 - Marketplace V4.0 App Móvil (iOS + Android PWA), Fix Timeout SMTP en Render y Canal de Chat Privado entre Vendedores]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Reportó que no podía ingresar a su cuenta (`bien no puedo ingresar`).
+   - Mr Charly: Diagnosticó que el plan gratuito de Render bloquea el puerto `587`
+     de salida SMTP, haciendo que `await transporter.sendMail(...)` demorara más de
+     60 segundos y congelara `/api/login` y `/api/registro`. Con permiso del usuario,
+     agregó `connectionTimeout: 2500` y `Promise.race` de `2.5s` en
+     `enviarCorreoBienvenida()` para que el login y registro respondan siempre al
+     instante en la nube.
+   - Usuario: Consultó si el Proyecto 27 se podía adaptar como **App Móvil** tanto
+     para **iPhone (iOS)** como para **Android** sin pasar por la App Store.
+   - Mr Charly: Adaptó `Node/ecommerce_fullstack.html` como **PWA Universal (iOS + Android)**
+     con etiquetas nativas de Apple (`apple-mobile-web-app-capable="yes"`,
+     `apple-touch-icon`, `viewport-fit=cover`), `manifest.json` dinámico
+     (`display: "standalone"`), barra de navegación inferior táctil (`mobile-bottom-nav`
+     con `env(safe-area-inset-bottom)`), inputs a `16px` anti-zoom en iPhone y modal
+     con instalador para ambos sistemas.
+   - Usuario: Propuso agregar un **Canal de Conversación exclusivo para Vendedores**.
+   - Mr Charly: Guió la creación de la tabla `chat_vendedores` y los endpoints
+     protegidos `GET /api/admin/chat` y `POST /api/admin/chat` en
+     `Node/app27_proyecto_ecommerce.js` (574 líneas). Revisó y señaló 3 detalles de
+     tipeo (`chat_ventedores` -> `chat_vendedores`, `DATETIMEdefault` -> `DATETIME DEFAULT`
+     y `vendedore_nombre` -> `vendedor_nombre`), que el usuario corrigió.
+   - Mr Charly: Agregó la Sala de Chat Interno en tiempo real dentro del Panel de
+     Vendedor en `Node/ecommerce_fullstack.html` y desplegó en Render (`commit cc3153b`).
+   - Usuario: Instaló la App junto con su hermano en sus teléfonos, le creó su
+     usuario de Vendedor y confirmaron que el chat en vivo entre ambos celulares
+     funcionó (`funciono`).
+
+2. Archivos Actualizados en la Sesión:
+   - Node/app27_proyecto_ecommerce.js: Timeout SMTP `2.5s` con `Promise.race`, tabla
+     `chat_vendedores` y rutas `GET/POST /api/admin/chat` (574 líneas).
+   - Node/ecommerce_fullstack.html: Configuración App Móvil PWA (iOS + Android),
+     barra inferior táctil y Sala de Chat Interno de Vendedores con auto-refresco.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Avanzar al último hito del Roadmap (Fase 6): **Armado de CV, LinkedIn y
+     Postulaciones** (o seguir sumando funciones a la App si el usuario lo desea).
+
+================================================================================

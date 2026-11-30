@@ -1185,3 +1185,22 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      16 dígitos de la tarjeta, titular, vencimiento (`MM/AA`), `CVV`, `DNI` y dirección
      de entrega antes de confirmar la orden en `POST /api/comprar`.
 
+10. Resiliencia en la Nube (`Promise.race` en SMTP), App Móvil PWA (iOS/Android) y Chat de Staff:
+   - **Timeouts en Servicios Externos (`Promise.race`)**: En servidores cloud gratuitos
+     (como Render) que bloquean puertos SMTP (`587`), un `await transporter.sendMail()`
+     sin límite de tiempo puede colgar el endpoint `/api/login`. Envolver el envío en
+     `Promise.race([intentoCorreo(), timeoutDe2500ms])` garantiza que el login responda
+     siempre en menos de 2.5 segundos.
+   - **Adaptación a App Móvil Universal (PWA para iPhone iOS y Android)**:
+     * En iOS (Safari): `<meta name="apple-mobile-web-app-capable" content="yes">`,
+       `apple-touch-icon` y *"Agregar a inicio"* permiten instalar la web como App a
+       pantalla completa sin pasar por la App Store, usando `env(safe-area-inset-bottom)`
+       en la barra táctil inferior y `font-size: 16px` en inputs para evitar el auto-zoom.
+     * En Android (Chrome): El Web App Manifest (`display: "standalone"`) y el evento
+       `beforeinstallprompt` habilitan la instalación nativa con ícono propio.
+   - **Canal de Conversación Interno para Vendedores (`chat_vendedores`)**:
+     * Tabla SQLite `chat_vendedores` (`id`, `vendedor_id`, `vendedor_nombre`, `mensaje`, `fecha`)
+       y rutas `GET /api/admin/chat` y `POST /api/admin/chat` protegidas por JWT y rol
+       `VENDEDOR`, permitiendo comunicación en tiempo real entre múltiples dispositivos
+       conectados a la nube.
+
