@@ -743,6 +743,24 @@
           </div>
         </div>
       </div>
+
+      <!-- 💬 SALA DE CHAT INTERNO EXCLUSIVA PARA VENDEDORES -->
+      <div class="panel" style="border: 2px solid var(--blue);">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+          <h2 style="margin:0; border:none; padding:0; color:var(--blue);">💬 4. Canal de Conversación Interno (Exclusivo Vendedores &amp; Dueño)</h2>
+          <button class="nav-btn" style="padding:5px 10px; font-size:0.8rem;" onclick="cargarChatVendedores()">🔄 Actualizar Chat</button>
+        </div>
+        <p style="color:var(--muted); font-size:0.84rem; margin-top:0;">
+          🔒 Este canal es 100% privado para el equipo de ventas. Ningún comprador tiene acceso.
+        </p>
+
+        <div id="cajaMensajesVendedores" style="background:#0f172a; border:1px solid var(--border); border-radius:12px; padding:14px; height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+
+        <div style="display:flex; gap:10px;">
+          <input type="text" id="inputMensajeVendedor" placeholder="Escribí un mensaje para el equipo de vendedores..." onkeydown="if(event.key==='Enter') enviarMensajeVendedor()" />
+          <button class="btn-blue" style="white-space:nowrap; padding:10px 18px;" onclick="enviarMensajeVendedor()">📨 Enviar al Canal</button>
+        </div>
+      </div>
     </div>
 
     <!-- SECCION 5: REGISTRO Y LOGIN -->
@@ -1651,7 +1669,58 @@
           <strong style="color:var(--green);">$${Number(v.total_pagado).toLocaleString('es-AR')}</strong>
         </div>
       `).join('');
+      cargarChatVendedores();
     }
+
+    async function cargarChatVendedores() {
+      if (!tokenActual || !usuarioActual || usuarioActual.rol !== 'VENDEDOR') return;
+      const res = await fetch('/api/admin/chat', { headers: { 'authorization': tokenActual } });
+      if (!res.ok) return;
+      const mensajes = await res.json();
+      const div = document.getElementById('cajaMensajesVendedores');
+      if (mensajes.length === 0) {
+        div.innerHTML = '<div style="color:var(--muted); text-align:center; margin:auto; font-size:0.88rem;">💬 Aún no hay mensajes en el canal de vendedores. ¡Escribí el primero abajo!</div>';
+        return;
+      }
+      div.innerHTML = mensajes.map(m => {
+        const esMio = usuarioActual && m.vendedor_nombre === usuarioActual.nombre;
+        return `
+          <div style="align-self: ${esMio ? 'flex-end' : 'flex-start'}; max-width: 78%; background: ${esMio ? 'rgba(16, 185, 129, 0.22)' : '#1e293b'}; border: 1px solid ${esMio ? '#10b981' : '#38bdf8'}; padding: 8px 12px; border-radius: 12px;">
+            <div style="font-size: 0.74rem; color: ${esMio ? '#6ee7b7' : '#38bdf8'}; font-weight: 700; margin-bottom: 3px;">
+              👔 ${m.vendedor_nombre} <span style="color:#64748b; font-weight:400; margin-left:6px;">${m.fecha}</span>
+            </div>
+            <div style="font-size: 0.9rem; color: #f8fafc;">${m.mensaje}</div>
+          </div>
+        `;
+      }).join('');
+      div.scrollTop = div.scrollHeight;
+    }
+
+    async function enviarMensajeVendedor() {
+      const input = document.getElementById('inputMensajeVendedor');
+      const mensaje = input.value.trim();
+      if (!mensaje) return;
+
+      const res = await fetch('/api/admin/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'authorization': tokenActual || '' },
+        body: JSON.stringify({ mensaje })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.error, true);
+      } else {
+        input.value = '';
+        await cargarChatVendedores();
+      }
+    }
+
+    // Auto-refrescar el chat cada 5 segundos si el vendedor tiene abierto su panel
+    setInterval(() => {
+      if (usuarioActual && usuarioActual.rol === 'VENDEDOR' && document.getElementById('sec-publicar').classList.contains('visible')) {
+        cargarChatVendedores();
+      }
+    }, 5000);
 
     async function hacerConsulta(producto_id) {
       const pregunta = document.getElementById('preg_' + producto_id).value.trim();

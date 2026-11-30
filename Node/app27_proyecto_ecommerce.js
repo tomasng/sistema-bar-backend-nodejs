@@ -523,6 +523,47 @@ app.get('/api/admin/ventas', verificarToken, (req, res) => {
     res.json({ totalRecaudado, cantidadVentas: ventas.length, ventas });
 });
 
+// 18. CANAL DE CONVERSACIÓN PRIVADO (EXCLUSIVO PARA VENDEDORES)
+
+db.exec(`
+    CREATE TABLE IF NOT EXISTS chat_vendedores(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        vendedor_id INTEGER NOT NULL,
+        vendedor_nombre TEXT NOT NULL,
+        mensaje TEXT NOT NULL,
+        fecha DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+        
+`);
+
+// GET /api/admin/chat - Leer historial del canal de vendedores
+app.get('/api/admin/chat', verificarToken, (req, res) => {
+    if (req.usuario.rol !== 'VENDEDOR') {
+        return res.status(403).json({ error: '🚫 Acceso denegado: Canal exclusivo para VENDEDORES.' });
+    }
+    const mensajes = db.prepare('SELECT * FROM chat_vendedores ORDER BY id ASC').all();
+    res.json(mensajes);
+});
+
+// POST /api/admin/chat - Enviar mensaje al canal de vendedores
+app.post('/api/admin/chat', verificarToken, (req, res) => {
+    if (req.usuario.rol != 'VENDEDOR') {
+        return res.status(403).json({ error: '🚫 Acceso denegado: Solo VENDEDORES pueden escribir en este canal.' });
+    }
+    const { mensaje } = req.body;
+    if (!mensaje || !mensaje.trim()) {
+        return res.status(400).json({ error: 'Escribí un mensaje para enviar al canal.' });
+
+    }
+    db.prepare(`
+        INSERT INTO chat_vendedores (vendedor_id, vendedor_nombre, mensaje)
+        VALUES (?,?,?)
+        `).run(req.usuario.id, req.usuario.nombre, mensaje.trim());
+
+    res.status(201).json({ mensaje: 'Mensaje enviado al canal de vendedores.' });
+
+});
+
 // 14. Inicializar Marketplace y Encender Servidor
 
 const PORT = process.env.PORT || 3003;
