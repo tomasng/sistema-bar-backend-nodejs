@@ -672,3 +672,36 @@
      Fase 1 del `ROADMAP_2.0` privado.
 
 ================================================================================
+
+[01/12/2026 - Proyecto 4 Privado: Arquitectura Modular Multiplataforma (PC + Móvil), Módulo de Base de Datos (7 Tablas) e Inicio de Módulo de Seguridad 2FA/QR]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Definió que la plataforma privada también debe poder usarse en
+     computadora (PC) con **Verificación en 2 Pasos (código al correo)** y **acceso
+     por Código QR aprobado desde el celular**, solicitó aislar todo el proyecto
+     dentro de una subcarpeta privada excluida de Git, preguntó si conviene separar
+     la seguridad de la lógica de negocio y sumó un módulo de **Venta Directa de
+     Productos con Métodos de Pago** (Billetera, Crédito en cuotas, Débito y
+     Transferencia).
+   - Mr Charly: Actualizó `.gitignore` y `Node/.gitignore` para blindar la carpeta
+     privada completa, diseñó la **Arquitectura Modular** con `express.Router()`
+     dividida en 6 módulos (`database.js`, `seguridad.js`, `billetera.js`,
+     `sorteos.js`, `tienda.js` y el servidor principal) y presentó el módulo
+     `database.js` (7 tablas SQLite) y la Parte A de `seguridad.js`.
+   - Usuario: Escribió y corrigió por completo `database.js` (111 líneas, 7 tablas
+     relacionales verificadas sin errores) e inició `seguridad.js` (líneas 1 a 56).
+
+2. Archivos Actualizados en la Sesión:
+   - .gitignore y Node/.gitignore: Blindaje completo de la carpeta privada del Proyecto 4.
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * `database.js` completado (7 tablas SQLite) y respaldado localmente.
+     * `seguridad.js` iniciado (líneas 1 a 56) y respaldado localmente.
+     * `ROADMAP_2.0` privado actualizado con Fase 1 completada.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Revisar y corregir detalles de tipeo en las líneas 10 a 56 de `seguridad.js`,
+     completar la Parte A (Registro KYC + `verificarToken`) y escribir la Parte B
+     (Login 2FA por correo + Login QR PC ↔ Celular).
+
+================================================================================

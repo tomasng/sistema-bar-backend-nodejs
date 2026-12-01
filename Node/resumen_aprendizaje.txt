@@ -1223,3 +1223,19 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      se cumpla la condición de entrega/aceptación, o se reembolsa automáticamente
      al `saldo` de cada comprador si no se alcanza la meta mínima pactada.
 
+3. Arquitectura Modular Profesional con `module.exports` y `express.Router()`:
+   - En sistemas comerciales grandes conviene separar cada responsabilidad en su
+     propio archivo (ej. `database.js` exporta la instancia `db`, `seguridad.js`
+     concentra autenticación/2FA/JWT, `billetera.js` el saldo y movimientos, y cada
+     módulo de negocio sus rutas independientes).
+   - Al ubicar el proyecto en una subcarpeta dentro de `Node/`, Node.js resuelve
+     automáticamente los paquetes de `Node/node_modules` sin necesidad de duplicar
+     instalaciones, leyendo `.env` con `path.join(__dirname, '..', '.env')`.
+
+4. Seguridad Extrema con Expresiones Regulares (Regex), 2FA por Correo y Login por QR:
+   - **Política de Contraseñas Fuertes**: Se valida longitud mínima (`>= 8`), presencia
+     de mayúsculas (`/[A-Z]/.test(password)`) y símbolos especiales (`/[^A-Za-z0-9]/.test(password)`).
+   - **Tabla `verificaciones_acceso`**: Unifica tanto los códigos temporales de 6
+     dígitos enviados por correo (`EMAIL_2FA`) como las sesiones QR (`QR_PC`) que
+     pasan de `PENDIENTE` a `APROBADO` desde el dispositivo móvil autenticado.
+
