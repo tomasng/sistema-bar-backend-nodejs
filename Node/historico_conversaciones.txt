@@ -705,3 +705,31 @@
      (Login 2FA por correo + Login QR PC ↔ Celular).
 
 ================================================================================
+
+[02/12/2026 - Proyecto 4 Privado: Módulo de Seguridad Parte A Completa (KYC + Clave Extrema + JWT) e Inicio de Login 2FA]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Completó la Parte A de `seguridad.js` hasta la línea 144 (`enviarCodigo2FA`,
+     `verificarToken` y `POST /registro` con DNI único, captura facial obligatoria y
+     contraseña extrema) y pidió revisar errores (`revisamos errores`).
+   - Mr Charly: Revisó las 144 líneas, confirmó que las líneas 27 a 144 estaban sin
+     errores y señaló 2 detalles puntuales en el inicio (línea 10 `preocess` -> `process`
+     y separación de los dos `if` de mayúscula/símbolo en `validarPasswordExtrema`).
+   - Usuario: Pidió a Mr Charly corregir esos 2 detalles (`podes corregir los errores`).
+   - Mr Charly: Corrigió ambos puntos, verificó con `node --check` (0 errores) y
+     presentó la **Parte B** (`POST /login-paso1`, `POST /login-paso2` y las 3 rutas
+     de Login por Código QR entre PC y Celular).
+   - Usuario: Avanzó sin errores escribiendo la primera mitad de `POST /login-paso1`
+     hasta la línea 170 (`crypto.randomInt(100000, 999999)` y vencimiento de 5 min).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * `seguridad.js` (170 líneas, Parte A completa + inicio de `login-paso1`) y
+       `ROADMAP_2.0` privado (puntos 2.1 y 2.2 completados) respaldados en snapshot local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Completar el cierre de `POST /login-paso1`, escribir `POST /login-paso2`, las 3
+     rutas de Código QR y `module.exports` en `seguridad.js`, y avanzar a `billetera.js`.
+
+================================================================================

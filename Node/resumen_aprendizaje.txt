@@ -1239,3 +1239,12 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      dígitos enviados por correo (`EMAIL_2FA`) como las sesiones QR (`QR_PC`) que
      pasan de `PENDIENTE` a `APROBADO` desde el dispositivo móvil autenticado.
 
+5. Generación de Códigos OTP Criptográficos (`crypto.randomInt`) y Validación KYC:
+   - **Limpieza y validación de DNI**: `String(dni).replace(/\D/g, '').length < 7`
+     elimina cualquier punto o guión (`\D` = todo lo que no sea dígito) y valida que
+     el documento tenga al menos 7 números reales.
+   - **Códigos OTP Seguros**: `String(crypto.randomInt(100000, 999999))` genera un
+     código numérico de 6 dígitos criptográficamente impredecible (superior a
+     `Math.random()` para seguridad), acompañado de un vencimiento en milisegundos
+     (`const expiraEn = Date.now() + 5 * 60 * 1000;` para 5 minutos).
+
