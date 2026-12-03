@@ -1261,3 +1261,13 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      que otros módulos (`billetera.js`, etc.) importen solo el middleware con
      `const { verificarToken } = require('./seguridad');`.
 
+7. Consultas Relacionales con `INNER JOIN` vs. `LEFT JOIN` y Validación de Plazos:
+   - **`INNER JOIN` vs. `LEFT JOIN`**: En una misma consulta SQL sobre dos relaciones
+     a la tabla `usuarios` (usando alias `v` y `g`), se usa `INNER JOIN` cuando la
+     relación siempre existe (ej. creador/vendedor) y `LEFT JOIN` cuando la columna
+     puede ser `NULL` inicialmente (ej. ganador aún no definido), evitando que los
+     registros activos desaparezcan del listado.
+   - **Listas Blancas de Plazos + Reglas de Recomendación**: Validar `PLAZOS_PERMITIDOS.includes(dias)`
+     restringe las opciones permitidas a valores seguros (`[15, 30, 45, 60, 90, 180]`),
+     mientras una función auxiliar devuelve recomendaciones dinámicas según el monto.
+
