@@ -1248,3 +1248,16 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      `Math.random()` para seguridad), acompañado de un vencimiento en milisegundos
      (`const expiraEn = Date.now() + 5 * 60 * 1000;` para 5 minutos).
 
+6. Flujo Completo de Login por Código QR (PC ↔ Celular) y Exportación Múltiple:
+   - **Ciclo de Vida de una Sesión QR (`PENDIENTE` -> `APROBADO` -> `USADO`)**:
+     1) `POST /qr-generar`: La PC genera un token único (`crypto.randomBytes(6).toString('hex')`)
+        con vencimiento de 3 minutos en estado `'PENDIENTE'`.
+     2) `POST /qr-aprobar` (con `verificarToken`): El celular autenticado comprueba
+        `WHERE usuario_id = ? AND codigo = ?` para impedir que terceros aprueben un
+        QR ajeno y lo pasa a `'APROBADO'`.
+     3) `GET /qr-estado/:codigoQR`: La PC consulta el estado y, al detectarlo `'APROBADO'`,
+        lo marca `'USADO'` (de un solo uso) y recibe su token JWT.
+   - **Exportación combinada**: `module.exports = { router, verificarToken };` permite
+     que otros módulos (`billetera.js`, etc.) importen solo el middleware con
+     `const { verificarToken } = require('./seguridad');`.
+
