@@ -791,3 +791,31 @@
      y compra en garantía *Escrow*, y escribir la Parte B (reglas temporales y cierres).
 
 ================================================================================
+
+[03/12/2026 - Noche - Proyecto 4 Privado: Fase 3 Completada al 100% (Publicación con Plazos y Compra con Retención Escrow)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Escribió completa la Parte A del Módulo 4 (`sorteos.js`, hasta la
+     línea 152: `GET /`, `POST /` con cálculo de fecha/hora de cierre y
+     `POST /:id/comprar-numero` con retención *Escrow*) y pidió corregir errores.
+   - Mr Charly: Revisó las 152 líneas, confirmó que `POST /:id/comprar-numero`
+     estaba sin errores y detectó 4 puntos en la primera mitad (`crypto` +
+     `PLAZOS_PERMITIDOS`, coma sobrante antes de `FROM`, `INSERT JOIN` -> `INNER JOIN`
+     y `dias_exposixion` -> `dias_exposicion`). Con permiso explícito del usuario
+     (`podes corregirlos`), aplicó las correcciones, verificó con `node --check`
+     (0 errores) y presentó la **Parte B** (regla temporal 72hs vs. 24hs,
+     devolución automática y liberación de fondos tras confirmación).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Módulo 4 Parte A completada y verificada (154 líneas, 0 errores).
+     * `ROADMAP_2.0` privado actualizado con **Fase 3 completada al 100%** y
+       snapshot nocturno guardado en la bóveda privada.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Escribir la **Parte B** del Módulo 4 (Fase 4: cancelación 72hs/24hs, cierre
+     con reembolso automático o ganador y liberación Escrow) y luego pasar al
+     **Módulo 5 (`tienda.js`)**.
+
+================================================================================

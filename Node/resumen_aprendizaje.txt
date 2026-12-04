@@ -1271,3 +1271,13 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      restringe las opciones permitidas a valores seguros (`[15, 30, 45, 60, 90, 180]`),
      mientras una función auxiliar devuelve recomendaciones dinámicas según el monto.
 
+8. Fechas de Cierre Programadas (`Date` + `.setHours()`) y Retención Escrow en Compra:
+   - **Cálculo de fecha y hora exacta**: Sumar días en milisegundos
+     (`new Date(Date.now() + dias * 24 * 60 * 60 * 1000)`), aplicar la hora pactada
+     con `fechaCierre.setHours(hh, mm, 0, 0)` y persistir en formato estándar ISO
+     (`.toISOString()`) facilita luego comparar vencimientos con `Date.now()`.
+   - **Flujo Escrow atómico**: Al comprar un número se valida que no esté ocupado
+     (`409 Conflict`), que el usuario no sea el propio organizador (`403 Forbidden`)
+     y que tenga saldo suficiente; luego se descuenta de `usuarios.saldo`, se suma a
+     `pozo_retenido` y se registra el movimiento en `movimientos_billetera`.
+
