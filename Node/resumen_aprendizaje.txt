@@ -1281,3 +1281,20 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      y que tenga saldo suficiente; luego se descuenta de `usuarios.saldo`, se suma a
      `pozo_retenido` y se registra el movimiento en `movimientos_billetera`.
 
+9. Regla Temporal Dinámica (72hs vs. 24hs), Reembolso Automático Masivo y Liberación Escrow:
+   - **Ventana de arrepentimiento dinámica**: Se calcula `horasFaltantesAlComprar = (sorteoMs - compraMs) / (1000 * 60 * 60)`.
+     Si era `<= 72`, el límite para cancelar es `24hs`; de lo contrario es `72hs`.
+   - **Reembolso automático con bucle `for...of`**: Cuando un pozo retenido no
+     alcanza la meta mínima, se recorren todos los boletos activos devolviendo el
+     100% al `saldo` de cada comprador y registrando cada movimiento en auditoría.
+   - **Liberación condicionada por el Ganador**: Los fondos retenidos solo se
+     transfieren a la billetera del organizador cuando el `ganador_id` confirma
+     la entrega del premio (`FINALIZADO_PAGADO`).
+
+10. Orquestador Modular Express (`app.use('/api/...', router)`) y Captura Biométrica Web:
+   - El archivo principal del servidor queda reducido a ~30 líneas limpias que
+     montan cada módulo independiente (`seguridad`, `billetera`, `sorteos`, `tienda`).
+   - En el Frontend Multiplataforma (PC + iOS + Android PWA), `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })`
+     y `<canvas>.toDataURL('image/jpeg')` permiten capturar la verificación facial
+     directamente desde la cámara frontal sin dependencias externas.
+
