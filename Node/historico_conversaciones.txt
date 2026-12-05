@@ -855,3 +855,39 @@
      Postulaciones**.
 
 ================================================================================
+
+[05/12/2026 - Proyecto 4 Privado V2.0: Pruebas en iPhone, Suscripción Mensual de Vendedor, Perfil Estilo Instagram con Estrellas ⭐xN, Canasta Segura y Modo Oscuro/Claro]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Encendió el servidor privado, accedió desde su iPhone por Wi-Fi
+     local (`192.168.100.8:3004`), probó en vivo la creación de cuentas,
+     publicación y compra de boletos, y compartió 5 capturas de referencia
+     (MercadoLibre + Instagram) con una lista de 9 mejoras para la **V2.0**:
+     * Menú hamburguesa superior izquierdo y barra compacta que no moleste al scrollear.
+     * Tira de categorías seleccionables + adaptación Web PC y Móvil.
+     * Panel de inicio de sesión separado del panel de creación de cuenta mediante botón.
+     * Suscripción mensual para usuarios vendedores (ej. `$5.000 ARS/mes` Argentina).
+     * Perfil de usuario vendedor (estilo Instagram con grilla de 3 columnas) + sistema
+       de reputación por cumplimiento en formato `⭐ xN`.
+     * Asignación automática de números ingresando a la Canasta Segura.
+     * Modo Oscuro / Modo Claro configurable en el perfil.
+   - Usuario: Dio permiso explícito (`tenes mi permiso`) para aplicar la actualización
+     completa **V2.0** manteniendo los datos existentes intactos.
+   - Mr Charly: Aplicó migraciones `ALTER TABLE` sin pérdida de datos en `database.js`,
+     agregó `GET/PUT /api/auth/perfil` en `seguridad.js`, `POST /api/billetera/suscribir-vendedor`
+     en `billetera.js`, asignación automática + estrellas `+1` + validación de suscripción
+     en `sorteos.js` y `tienda.js`, y rediseñó la interfaz multiplataforma PC/iOS/Android,
+     verificando los 6 módulos con `node --check` (0 errores).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Todos los módulos Backend + Frontend V2.0 + `ROADMAP_2.0` privado (Fase 6
+       completada) y snapshot completo guardados en la bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar testeando la **V2.0** en PC y celular (suscripción, estrellas `⭐ xN`,
+     canasta segura y perfiles) o avanzar al último hito del Roadmap principal:
+     **Armado de CV, LinkedIn y Postulaciones**.
+
+================================================================================

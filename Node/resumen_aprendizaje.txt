@@ -1298,3 +1298,17 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      y `<canvas>.toDataURL('image/jpeg')` permiten capturar la verificación facial
      directamente desde la cámara frontal sin dependencias externas.
 
+11. Modelo de Suscripción Mensual SaaS, Reputación `⭐ xN`, Asignación Automática con `Set` y Modo Oscuro/Claro:
+   - **Suscripción Mensual con Vencimiento en Milisegundos**: Guardar `suscripcion_vence`
+     (`Math.max(Date.now(), actual) + 30 * 24 * 60 * 60 * 1000`) permite validar acceso
+     premium en cualquier endpoint con una sola comparación (`suscripcion_vence > Date.now()`).
+   - **Asignación Automática sin Colisiones (`Set` + `crypto.randomInt`)**: Cargar los
+     números ya ocupados en un `new Set(...)` permite generar `N` números únicos libres
+     en tiempo `O(1)` por verificación e insertarlos en la canasta segura.
+   - **Reputación Acumulativa (`estrellas = COALESCE(estrellas, 0) + 1`)**: Incremento
+     automático verificado en el servidor al confirmarse la entrega de un premio o venta,
+     mostrado en formato compacto `⭐ xN` en el perfil estilo grilla de 3 columnas.
+   - **Tematización Dinámica con CSS Variables**: Alternar la clase `body.modo-claro`
+     sobreescribiendo variables `:root` (`--bg`, `--surface`, `--text`) cambia toda la
+     App entre Modo Oscuro y Modo Claro al instante y se persiste en `localStorage`.
+
