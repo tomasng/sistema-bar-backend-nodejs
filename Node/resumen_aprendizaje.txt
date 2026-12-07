@@ -1312,3 +1312,23 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      sobreescribiendo variables `:root` (`--bg`, `--surface`, `--text`) cambia toda la
      App entre Modo Oscuro y Modo Claro al instante y se persiste en `localStorage`.
 
+12. Defensa contra Autofill de Navegadores, Centro de Notificaciones con Toast de 5s y Vista Detalle con Comentarios SQLite:
+   - **Bug Real de Autofill en Edge/Chrome**: Los navegadores Chromium a veces
+     ignoran `autocomplete="off"` en buscadores y pintan un valor previo que recién
+     dispara `oninput` en el primer clic del usuario, filtrando accidentalmente toda
+     la vista. Se bloquea de raíz con:
+       `<input type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" />`
+   - **Toast Temporal (5s) + Campana de Notificaciones Persistente (`🔔`)**:
+     * Usar `clearTimeout(timer)` + `setTimeout(..., 5000)` en una alerta flotante
+       (`position: fixed`) evita que los mensajes tapen la interfaz indefinidamente.
+     * Cada aviso se guarda en un arreglo en `localStorage` con bandera de no leído
+       (`hayNotifSinLeer`) que enciende un punto rojo sobre la campana y se apaga al
+       abrir el modal de notificaciones.
+   - **Vista de Detalle Individual SPA + Comentarios Relacionales + Cross-Selling**:
+     * Mantener `seccionPreviaDetalle` permite que el botón `⬅️ Volver` regrese al
+       origen exacto (Perfil, Catálogo o Tienda) tras inspeccionar un único artículo.
+     * Tabla SQLite `comentarios_tienda` (`producto_id`, `usuario_id`, `comentario`,
+       `fecha`) servida vía `GET/POST /:id/comentarios` con `INNER JOIN usuarios`.
+     * Bloque de recomendaciones filtrando `vendedor_id !== item.vendedor_id` para
+       descubrir publicaciones de otros vendedores debajo de cualquier detalle.
+

@@ -891,3 +891,50 @@
      **Armado de CV, LinkedIn y Postulaciones**.
 
 ================================================================================
+
+[07/12/2026 - Proyecto 4 Privado V2.1: Corrección de Autofill, Campana de Notificaciones con Toast de 5s, Vista de Detalle Individual, Comentarios SQLite y Sugerencias de Otros Vendedores]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Encendió el servidor privado para probar la interfaz en PC y reportó
+     con capturas que al hacer clic en cualquier parte de la pantalla desaparecían
+     todas las publicaciones.
+   - Mr Charly: Diagnosticó el bug real de autocompletado (Autofill) de Edge/Chrome
+     sobre el buscador global (`10000` rellenado visualmente que disparaba `oninput`
+     en el primer clic) y, con permiso explícito (`tenes mi permiso`), lo blindó
+     con `type="search"`, `autocomplete="off"`, `readonly` y `onfocus`.
+   - Usuario: Solicitó 6 mejoras de UX con capturas anotadas y dio permiso explícito:
+     * Cambiar etiqueta `Retenido` por `Recaudado` y simplificar la caja de boletos
+       a solo `Boletos adentro: X`.
+     * Limpiar la caja de Suscripción Mensual en el perfil ocultando el monto de
+       entrada y colocando el botón `Suscripción` hacia un modal dedicado de plan
+       y formas de pago.
+     * Dejar `Configuración` exclusivamente en el menú hamburguesa (`☰`) y poner el
+       botón `➕ Publicar` en su lugar dentro del perfil.
+     * Agregar Campana de Notificaciones (`🔔`) en la barra superior con puntito
+       rojo indicador de no leídas (desaparece al abrirla) y convertir los avisos
+       en pantalla en un toast flotante temporal de 5 segundos que se guarda en la
+       campana.
+   - Usuario: Solicitó además que al hacer clic en cualquier publicación desde el
+     Perfil, Sorteos o Tienda Directa se abra solo ese artículo (sin redirigir a
+     la portada), agregar sección de comentarios reales en Venta Directa y mostrar
+     sugerencias de otros vendedores debajo de cada publicación abierta, otorgando
+     permiso explícito (`tenes mi permiso`).
+   - Mr Charly: Agregó la tabla #8 `comentarios_tienda` en `database.js`, las rutas
+     `GET/POST /api/tienda/:id/comentarios` en `tienda.js`, la vista dedicada de
+     detalle individual (`#sec-detalle`) con botón `Volver`, comentarios en vivo y
+     grilla `También te puede interesar (Otros vendedores)`, verificando sintaxis
+     (`0 errores`) y reiniciando el servidor con 8 tablas SQLite activas.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Backend (`database.js` 8 tablas, `tienda.js` comentarios) + Frontend V2.1 +
+       `ROADMAP_2.0` privado (Fase 7 completada) y snapshot completo guardados en
+       la bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Seguir probando la **V2.1** en PC y celular (vista detalle, comentarios,
+     campana de notificaciones y suscripción) o avanzar al último hito del Roadmap
+     principal: **Armado de CV, LinkedIn y Postulaciones**.
+
+================================================================================
