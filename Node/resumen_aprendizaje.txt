@@ -1332,3 +1332,35 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
      * Bloque de recomendaciones filtrando `vendedor_id !== item.vendedor_id` para
        descubrir publicaciones de otros vendedores debajo de cualquier detalle.
 
+13. Motor Real de Correos (Gmail SMTP + App Password), Privacidad Biométrica KYC vs. Avatar Público, Buscador Inteligente y Aislamiento de Formularios SPA:
+   - **Correos Reales con Nodemailer + Contraseña de Aplicación de Google**:
+     * Activar Verificación en 2 Pasos en Gmail y generar una App Password de 16
+       caracteres guardada exclusivamente en `.env` (`EMAIL_USER`, `EMAIL_PASS`,
+       protegido en `.gitignore`).
+     * Centralizar todas las plantillas HTML en un módulo `correos.js` y despachar
+       correos transaccionales en segundo plano (`.catch(() => {})`) para no frenar
+       las respuestas HTTP ni fallar una operación si el proveedor demora.
+     * `transporter.verify()` permite comprobar la autenticación SMTP real desde CLI.
+   - **Recuperación de Contraseña Segura (2 Pasos OTP)**:
+     * Nunca se descifra una clave encriptada con `bcrypt`; se valida identidad
+       con código temporal de 6 dígitos (`tipo = 'RESET_PASS'`), se marca `'USADO'`
+       y se reemplaza `password_hash` con un nuevo `bcrypt.hash(nuevaPassword, 10)`.
+   - **Separación de Datos Biométricos Privados vs. Perfil Público**:
+     * Mantener columnas independientes (`foto_rostro` ultra privada en bóveda KYC
+       capturada solo en vivo con `getUserMedia`, vs. `foto_perfil` pública visible
+       en avatares, tarjetas y comentarios) garantiza que ningún endpoint público
+       exponga jamás la verificación biométrica.
+   - **Buscador Inteligente + Aislamiento `<form role="search">` en SPAs**:
+     * En una SPA sin etiquetas `<form>`, gestores de contraseñas como Edge/Chrome
+       confunden el buscador superior con un campo de usuario si existe un
+       `<input type="password">` en el mismo DOM. Envolver el buscador en
+       `<form role="search" autocomplete="off">` y el login en su propio `<form>`
+       (limpiando la clave tras ingresar) elimina el popup erróneo de guardar clave.
+     * Usar `.startsWith()` en un diccionario de sinónimos/categorías/marcas evita
+       falsos positivos por subcadenas internas (como `tom` dentro de `automovil`).
+   - **Túneles HTTPS Temporales para Pruebas Móviles (4G/5G)**:
+     * Un túnel inverso (`ssh -R 80:localhost:PUERTO nokey@localhost.run`) expone
+       temporalmente un servidor local con certificado HTTPS real (necesario para
+       que Safari/Chrome habiliten cámara en vivo `getUserMedia`) sin subir código
+       privado a servidores públicos.
+

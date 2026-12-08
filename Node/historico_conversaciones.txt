@@ -938,3 +938,50 @@
      principal: **Armado de CV, LinkedIn y Postulaciones**.
 
 ================================================================================
+
+[07/12/2026 (Noche) - Proyecto 4 Privado V2.2: Motor Real de Correos Gmail SMTP, Recuperación de Contraseña, Privacidad KYC vs. Avatar Público, Buscador Inteligente con @usuarios y Túnel HTTPS]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Encendió el servidor privado, consultó los usuarios registrados en
+     SQLite y, al haber olvidado una contraseña, propuso implementar recuperación
+     de contraseña real junto a un correo oficial funcional para todos los avisos
+     de la plataforma (bienvenida, 2FA, recuperación, compra de boletos, ganador,
+     reembolsos, ventas y suscripción), más previsualización de contraseña con
+     ícono SVG limpio (estilo Gmail/Home Banking).
+   - Usuario: Creó la cuenta Gmail oficial con Contraseña de Aplicación de Google
+     y dio permiso explícito (`tenes mi permiso para hacerlo`).
+   - Mr Charly: Configuró `EMAIL_USER` y `EMAIL_PASS` en `Node/.env` (excluido por
+     `.gitignore`), creó el módulo central `correos.js` conectado a todos los
+     módulos del backend, implementó `POST /api/auth/recuperar-paso1` y
+     `POST /api/auth/recuperar-paso2`, verificó la conexión real contra Gmail SMTP
+     (`SMTP OK`) y probó en vivo el restablecimiento real de clave con llegada al
+     correo y login 2FA exitoso.
+   - Usuario: Detectó una mejora crítica de privacidad y UX, y otorgó permiso
+     explícito (`tenes mi permiso`):
+     * Separar el reconocimiento facial KYC (`foto_rostro`, ultra privado y solo
+       captura en vivo con cámara sin subida de archivos) de la foto de perfil
+       pública (`foto_perfil`, editable desde galería o cámara).
+     * Buscador inteligente desplegable con búsqueda de usuarios (`@usuario`),
+       atajos de palabras clave/sinónimos/marcas/modelos y resultados directos al
+       detalle, más ícono SVG vectorial de ojo/ojo tachado en contraseñas.
+     * Pruebas externas en dispositivos sin Wi-Fi (4G/5G) mediante túnel HTTPS
+       temporal (`localhost.run`).
+   - Usuario: Reportó con captura que Edge abría el popup *"¿Guardar la contraseña?"*
+     al escribir en el buscador y otorgó permiso para solucionarlo.
+   - Mr Charly: Aisló el buscador en `<form role="search">` separado del `<form>`
+     de Login, limpió el input de clave al iniciar sesión y afinó el diccionario
+     de palabras clave con `.startsWith()` para evitar falsos positivos.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Nuevo módulo `correos.js` + `database.js` (`foto_perfil`), `seguridad.js`,
+       `billetera.js`, `sorteos.js`, `tienda.js` y Frontend V2.2 (0 errores).
+     * `ROADMAP_2.0` privado actualizado (Fase 8 completada) y snapshot completo
+       de 10 archivos guardado en la bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar probando la **V2.2** en PC y dispositivos móviles o avanzar al
+     último hito del Roadmap principal: **Armado de CV, LinkedIn y Postulaciones**.
+
+================================================================================
