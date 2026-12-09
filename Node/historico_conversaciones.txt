@@ -985,3 +985,53 @@
      último hito del Roadmap principal: **Armado de CV, LinkedIn y Postulaciones**.
 
 ================================================================================
+
+[08/12/2026 - Proyecto 4 Privado V2.3: Hoja de Ruta Legal/Producción, Cumplimiento Leyes 25.326/24.240, Cierre Automático (Cron), Wizard KYC 4 Pasos (Persona & Empresa ARCA + Auto-Captura Facial + Código Email), Escrow Unificado, Mi Historial y Barra Móvil Segura]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Preguntó qué faltaba para que la app sea 100% funcional en producción
+     real, profundizó en los aspectos legales/contables en Argentina (Loterías,
+     retención tipo "Frasco" sin licencia bancaria/BCRA, ARCA, Ley 25.326 y Ley
+     24.240) y pidió crear un documento separado con el roadmap legal y condiciones.
+   - Mr Charly: Creó el documento privado de pasos legales/producción (100% oculto
+     por `.gitignore`) y, con permiso explícito (`vamos tenes mi permiso`),
+     implementó los primeros hitos técnicos:
+     * Checkbox de Términos y Política de Privacidad KYC (`acepto_terminos_en`).
+     * Botón de Baja de Suscripción (`POST /api/billetera/baja-suscripcion`) y
+       Botón de Arrepentimiento de 10 días (`POST /api/tienda/compras/:id/arrepentimiento`)
+       con constancias por correo real.
+     * Motor de cierre automático de sorteos vencidos (`setInterval` cada 60s) y
+       edición/eliminación de publicaciones propias.
+   - Usuario: Abrió un túnel HTTPS de Cloudflare para probar la app a distancia
+     con su hermano en otra ciudad y, tras el test real en vivo, definió un nuevo
+     salto de calidad (otorgando permiso explícito en cada bloque):
+     * **Wizard de Registro KYC en 4 pasos** con opción **Persona Física** o
+       **Empresa (ARCA)** (Razón Social, CUIT validado con Módulo 11, Condición
+       IVA y Representante Legal), **verificación real de correo con código de 6
+       dígitos** en Paso 2 (avatar público opcional plegado), **reconocimiento
+       facial con óvalo guía y disparo automático al detectar rostro** + DNI
+       frente/dorso opcional en Paso 3, y **Términos scrolleables** que desbloquean
+       la casilla exterior y muestran el botón Crear Cuenta en Paso 4.
+     * **Escrow unificado en Ventas Directas** (`PENDIENTE_ENTREGA` -> comprador
+       confirma recepción -> libera pago + `+1 ⭐` al vendedor), **limpieza
+       automática del catálogo** (ocultar sorteos cancelados/finalizados y
+       productos sin stock) y nueva sección privada **`📜 Mi Historial y Pagos`**
+       con 4 pestañas para comprador y vendedor.
+     * **Ajuste de seguridad y UX en iPhone PWA:** quitar el saldo visible y el
+       logo de la barra superior, centrar el buscador (sin lupa duplicada) y
+       respetar `env(safe-area-inset-top)` para no tapar la hora/batería del celu.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Nuevo documento legal privado + 9 tablas SQLite + backend modular +
+       Frontend V2.3 verificados con `0 errores`, `ROADMAP_2.0` privado (Fase 9
+       completada) y snapshot completo de 11 archivos guardado en bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar avanzando en los siguientes hitos técnicos de producción (Panel
+     Administrador, Chat Ganador ↔ Vendedor, Cloudinary / PostgreSQL) o cerrar
+     el último punto del Roadmap principal: **Armado de CV, LinkedIn y
+     Postulaciones**.
+
+================================================================================

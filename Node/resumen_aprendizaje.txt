@@ -1364,3 +1364,37 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
        que Safari/Chrome habiliten cámara en vivo `getUserMedia`) sin subir código
        privado a servidores públicos.
 
+14. Cumplimiento Legal (Leyes 25.326/24.240), Validación CUIT ARCA, Cron de Cierre Automático, Wizard KYC con Auto-Captura Facial, Escrow Unificado y Safe-Area iOS PWA:
+   - **Arquitectura Legal/Financiera en Argentina ("Frasco Seguro" en PSP)**:
+     * Para no requerir licencia bancaria/PSP del BCRA ni tributar por dinero de
+       terceros ante ARCA/IIBB, los fondos de operaciones entre usuarios se
+       resguardan en un PSP regulado con Split/custodia, mientras la cuenta propia
+       recibe y factura únicamente la suscripción mensual.
+     * Cumplimiento técnico de Ley 25.326 (registro `acepto_terminos_en` + bóveda
+       biométrica privada) y Ley 24.240 (Botón de Baja de Suscripción y Botón de
+       Arrepentimiento de 10 días con constancia por correo).
+   - **Validación Matemática Oficial de CUIT ARCA (Módulo 11)**:
+     * Los primeros 10 dígitos del CUIT se multiplican por `[5,4,3,2,7,6,5,4,3,2]`,
+       se calcula `resto = suma % 11` y el dígito verificador esperado (`0`, `9` o
+       `11 - resto`) valida en el servidor que el CUIT sea auténtico.
+   - **Motor de Cierre Automático (`setInterval` / Cron cada 60s)**:
+     * Extraer la lógica de cierre a una función reutilizable permite que un timer
+       en el servidor cierre automáticamente sorteos vencidos (`fecha_sorteo <= ahora`),
+       ejecutando el sorteo criptográfico o reembolsando el 100% sin intervención manual.
+   - **Wizard KYC 4 Pasos + Auto-Captura Facial + Scroll Obligatorio de TyC**:
+     * Verificación real de correo con tabla `codigos_registro_email` (6 dígitos)
+       validada en backend antes de insertar el usuario.
+     * Auto-captura facial sobre `<video>` usando `window.FaceDetector` (cuando
+       existe) con fallback universal de análisis de tono facial YCbCr + varianza
+       en `<canvas>` (compatible con iPhone Safari, Android Chrome y PC).
+     * Desbloqueo de checkbox de aceptación al detectar fin de scroll
+       (`el.scrollTop + el.clientHeight >= el.scrollHeight - 14`).
+   - **Escrow Unificado en Ventas Directas + Safe-Area en iPhone PWA**:
+     * Estado `PENDIENTE_ENTREGA` -> confirmación del comprador (`FINALIZADA_PAGADA`)
+       libera el saldo al vendedor y suma `+1 ⭐`, manteniendo el catálogo limpio
+       al ocultar sorteos finalizados/cancelados y productos con `stock === 0`.
+     * En PWA iOS (`viewport-fit=cover`), usar `env(safe-area-inset-top)` y
+       `env(safe-area-inset-bottom)` evita que la barra superior se superponga con
+       el reloj, la batería o el notch del teléfono; ocultar el saldo de la topbar
+       protege la privacidad del usuario en público.
+
