@@ -1398,3 +1398,53 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
        el reloj, la batería o el notch del teléfono; ocultar el saldo de la topbar
        protege la privacidad del usuario en público.
 
+
+15. Respuestas Directas Q&A, Notificaciones Server-Side, Chat Privado de Entrega, Seguridad Bancaria (WebAuthn + "¿Fuiste vos?" + Bloqueo al Salir) y Paleta con CSS Variables:
+    - **Respuestas Directas del Vendedor + Notificaciones Persistentes en Servidor**:
+      * Agregar columnas `respuesta_vendedor` y `fecha_respuesta` en la tabla de
+        comentarios y una tabla `notificaciones` (`usuario_id`, `mensaje`, `tipo`,
+        `destino_tipo`, `destino_id`, `leida`, `fecha`) permite que el vendedor
+        responda directamente bajo cada consulta (`PUT /comentarios/:id/responder`),
+        validando propiedad (`vendedor_id === req.usuario.id`) y disparando tanto
+        una notificación en tiempo real (polling cada 15s en la campana) como un
+        correo transaccional al comprador.
+      * Las notificaciones clickeables guardan `destino_tipo` y `destino_id` para
+        navegar en 1 clic al producto o al chat correspondiente.
+    - **Chat Privado Blindado entre Partes de una Operación (`chat.js`)**:
+      * Tabla `mensajes_entrega` vinculada a `tipo_operacion` (`SORTEO` o `COMPRA`)
+        y `operacion_id`. Un helper de autorización en el servidor verifica que el
+        usuario autenticado sea estrictamente el vendedor o el ganador/comprador
+        (devolviendo `403 Forbidden` a cualquier tercero), con recarga periódica
+        en vivo cada 4s mientras el modal está abierto.
+    - **Sesión Persistente (`365d`) + Bloqueo Rápido al Cerrar/Salir (`sessionStorage` + `visibilitychange`)**:
+      * Guardar el JWT de larga duración (`expiresIn: '365d'`) en `localStorage`
+        mantiene la sesión viva hasta que el usuario toque *"Salir de mi cuenta"*.
+      * Combinarlo con una bandera efímera en `sessionStorage` (`unlocked = '1'`)
+        y un listener de `document.addEventListener('visibilitychange', ...)` hace
+        que, al cerrar la pestaña en PC o salir al menú del teléfono por más de 4s,
+        se muestre una pantalla no descartable de **Sesión Protegida** (estilo
+        Home Banking) sin cerrar la sesión real.
+      * Al validar la contraseña o 2FA en la pantalla de bloqueo, usar
+        `jwt.verify(raw, JWT_SECRET, { ignoreExpiration: true })` permite renovar
+        automáticamente tokens vencidos sin expulsar al usuario.
+    - **Detección de Nuevo Dispositivo ("¿Fuiste vos? SÍ / NO") y 2FA Opcional**:
+      * Persistir un `dispositivo_id` (`crypto.randomUUID()`) en `localStorage` y
+        registrarlo en la tabla `dispositivos_confianza` permite distinguir equipos
+        conocidos de nuevos ingresos. Si llega un dispositivo desconocido, se envía
+        un correo con enlaces firmados de aprobación (`✅ SÍ`) o bloqueo (`🚫 NO`)
+        más código OTP de respaldo, mientras el cliente consulta por polling cada 2s.
+      * Columna `requiere_2fa` en `usuarios` (`PUT /preferencias-seguridad`) para
+        activar o desactivar el 2FA en PC desde Configuración.
+    - **Biometría Nativa del Sistema Operativo con WebAuthn (`navigator.credentials`)**:
+      * `navigator.credentials.create({ publicKey: { authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' } } })`
+        registra Face ID, Huella Digital o Windows Hello guardando el `credential_id`
+        en SQLite (`biometria_webauthn`) y `localStorage`.
+      * `navigator.credentials.get(...)` verifica la identidad nativa en 1 toque
+        para iniciar sesión o desbloquear la app (requiere `localhost` o `https://`).
+    - **Íconos Vectoriales SVG y Rediseño Instantáneo con CSS Variables (`:root`)**:
+      * Reemplazar emojis funcionales (menú, inicio, campana, ojo de clave) por
+        `<svg>` con `stroke="currentColor"` garantiza nitidez uniforme en Windows,
+        iOS y Android.
+      * Centralizar colores en `:root` (`--bg`, `--surface`, `--surface-dark`,
+        `--border`) permite cambiar toda la estética oscura de la app (`#080808` +
+        `#590202`) modificando una sola variable CSS.

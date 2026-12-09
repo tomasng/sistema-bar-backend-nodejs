@@ -1035,3 +1035,59 @@
      Postulaciones**.
 
 ================================================================================
+
+
+[09/12/2026 - Proyecto 4 Privado V2.4: Respuestas Directas Q&A con Notificaciones Server-Side, Chat Privado de Entrega, Íconos SVG, Paleta #080808/#590202 y Seguridad Bancaria (Sesión 365d, Bloqueo al Salir, "¿Fuiste vos?", 2FA Opcional y Biometría WebAuthn)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Detectó al probar la tienda con su padre que el vendedor no podía
+     responder directamente a las consultas de los clientes ni enviarles
+     notificación, y otorgó permiso explícito (`tenes mi permiso`) para implementarlo.
+   - Mr Charly: Agregó la tabla #10 `notificaciones` y columnas `respuesta_vendedor`
+     / `fecha_respuesta` en `database.js`, el endpoint `PUT /comentarios/:id/responder`,
+     notificaciones persistentes en servidor (`GET/PUT/DELETE /notificaciones`) con
+     polling cada 15s y correos reales al vendedor y comprador.
+   - Usuario: Abrió túnel HTTPS para pruebas móviles, consultó qué etapa del roadmap
+     convenía seguir y dio permiso explícito para implementar el **Chat Privado de
+     Entrega** (Ganador/Comprador ↔ Vendedor).
+   - Mr Charly: Creó la tabla #11 `mensajes_entrega` y el módulo #8 `chat.js`
+     restringido estrictamente a las partes de cada operación, con modal de chat en
+     vivo (polling 4s) accesible desde Historial, Mis Compras y notificaciones.
+   - Usuario: Solicitó agregar botón de volver a Inicio en la barra superior con
+     íconos vectoriales SVG limpios (sin emojis en menú, inicio ni campana) y
+     actualizar la paleta del Modo Oscuro con contraste invertido (`#080808` de
+     fondo y finalmente `#590202` bordó oscuro en tarjetas, paneles y barra de
+     categorías), otorgando permiso explícito en cada ajuste.
+   - Usuario: Señaló la molestia de que las sesiones vencieran solas y definió una
+     arquitectura de seguridad estilo Home Banking / billetera digital (otorgando
+     permiso explícito `tenes mi permiso`):
+     * Sesión persistente (`365d`) que no se cierra hasta tocar *"Salir de mi cuenta"*.
+     * **Bloqueo rápido al cerrar pestaña (PC) o salir al menú (celular):** mantiene
+       la sesión abierta pero pide confirmar identidad (Biometría, Contraseña o 2FA).
+     * **Alerta por correo `"¿Fuiste vos? (✅ SÍ / 🚫 NO)"`** al detectar ingreso
+       desde un nuevo dispositivo, con autorización en tiempo real y bloqueo inmediato.
+     * **2FA en PC opcional** y **Biometría nativa (Face ID / Huella / Windows Hello
+       vía WebAuthn)** configurables dentro de `⚙️ Configuración`.
+   - Usuario: Detectó con captura un caso borde al desbloquear una sesión que tenía
+     un token anterior de 6h vencido (`"Sesión vencida o inválida"`), y dio permiso
+     explícito para que el desbloqueo por contraseña, 2FA o biometría renueve
+     automáticamente el token a `365d` sin obligar a salir de la cuenta.
+   - Mr Charly: Aplicó todas las mejoras, verificó los 9 archivos del proyecto con
+     `0 errores` y dejó el servidor privado activo con las 13 tablas SQLite listas.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Nuevo módulo `chat.js` + 13 tablas SQLite (`notificaciones`, `mensajes_entrega`,
+       `dispositivos_confianza`, `biometria_webauthn`) + `seguridad.js`, `correos.js`,
+       `billetera.js`, `tienda.js` y Frontend V2.4 verificados con `0 errores`.
+     * `ROADMAP_2.0` privado actualizado (Fase 10 completada) y snapshot completo
+       guardado en la bóveda local privada.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar probando la **V2.4** en PC y celular (biometría, bloqueo rápido,
+     chat de entrega y respuestas Q&A), avanzar en los siguientes hitos de producción
+     (Panel Administrador / nube) o completar el último punto del Roadmap principal:
+     **Armado de CV, LinkedIn y Postulaciones**.
+
+================================================================================
