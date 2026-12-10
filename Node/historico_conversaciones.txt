@@ -1091,3 +1091,53 @@
      **Armado de CV, LinkedIn y Postulaciones**.
 
 ================================================================================
+
+
+[10/12/2026 - Proyecto 4 Privado V2.5: Portal Backoffice Administrativo Separado (/admin con 2FA exclusivo), Arbitraje Escrow, Bóveda KYC Privada, Bloqueo de Suspendidos, Ergonomía de Bloqueo en PC y Paleta Oficial Negro Grafito + Dorado]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Propuso avanzar con el **Panel Administrativo** y consultó si convenía
+     ingresar desde una cuenta normal o con un acceso separado.
+   - Mr Charly: Explicó las 2 arquitecturas (cuenta personal con rol vs. Portal
+     Backoffice 100% separado en `/admin` con credenciales exclusivas de empresa
+     en `.env` + 2FA propio), recomendando el portal separado como estándar FinTech.
+   - Usuario: Eligió la **Opción 2 (Backoffice separado `/admin`)**, definió su
+     contraseña maestra en `.env` y otorgó permiso explícito (`tenes mi permiso`).
+   - Mr Charly: Agregó las tablas #14 `reportes_disputas` y #15 `admin_codigos_2fa`,
+     las columnas `kyc_estado`, `kyc_nota` y `suspendido`, el módulo backend
+     `admin.js` (métricas en vivo, visor privado de bóveda KYC/ARCA, aprobar/rechazar
+     KYC con aviso por correo, suspender/reactivar cuentas bloqueando `verificarToken`,
+     arbitraje Escrow con lectura del Chat de Entrega y moderación con reembolso
+     automático 100%), el portal independiente `admin_panel.html`, los botones de
+     reporte/disputa en la app de clientes y marcó completado el Punto 5.2 del
+     checklist legal/técnico, verificando los 11 archivos con `0 errores`.
+   - Usuario: Probó diferentes combinaciones de colores oscuros (`#000033`/`#000099`,
+     y luego las 3 paletas profesionales desaturadas propuestas: Negro Grafito +
+     Dorado, Azul Noche FinTech y Negro + Bordó Vino), eligiendo finalmente la
+     **Opción 1 (Negro Grafito + Dorado: `#0B0C10` / `#181A20` / `#2B3139`)** como
+     estética oficial para la app y el Backoffice.
+   - Usuario: Reportó que era molesto que la app se bloqueara al cambiar de pestaña
+     en PC y dio permiso para ajustar la lógica: ahora en PC solo se bloquea al
+     cerrar la pestaña con la `X` (`sessionStorage`), y en celular solo tras 20s
+     fuera o al cerrar la app.
+   - Usuario: Consultó cuándo comenzar pruebas reales con usuarios simulando sorteos
+     y ventas; acordamos ejecutar al regresar el **Camino B** (Paso 1: Blindaje de
+     seguridad anti-XSS, rate-limit, transacciones atómicas y cartel Modo Beta;
+     Paso 2: Repositorio privado y hosting 24/7 con URL fija HTTPS).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * Nuevo módulo `admin.js` + `admin_panel.html` + 15 tablas SQLite + `correos.js`,
+       `seguridad.js`, `app28_sorteame.js`, `sorteame_fullstack.html` verificados
+       con `0 errores` (paleta oficial Negro Grafito + Dorado).
+     * Checklist legal privado (Punto 5.2 `[x]`), `ROADMAP_2.0` privado (Fase 11
+       completada) y snapshot completo de 13 archivos guardado en bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Ejecutar **Camino B para Beta Cerrada con usuarios reales**:
+     1) **Paso 1:** Blindaje de seguridad de producción (anti-XSS, `helmet` +
+        `rate-limit`, transacciones atómicas en compras y banner `MODO BETA`).
+     2) **Paso 2:** Despliegue 24/7 en repositorio privado con URL fija HTTPS.
+
+================================================================================

@@ -1448,3 +1448,37 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
       * Centralizar colores en `:root` (`--bg`, `--surface`, `--surface-dark`,
         `--border`) permite cambiar toda la estética oscura de la app (`#080808` +
         `#590202`) modificando una sola variable CSS.
+
+16. Portal Backoffice Administrativo Separado (`/admin`), Comparación Criptográfica `timingSafeEqual`, Arbitraje Escrow, UX Multi-Dispositivo y Teoría de Color en Modo Oscuro:
+    - **Separación de Entornos (App de Clientes vs. Backoffice `/admin`)**:
+      * En plataformas FinTech, el panel administrativo debe vivir en una ruta y
+        pantalla independientes (`/admin`) sin ningún botón ni referencia en la
+        interfaz pública de los clientes, autenticándose con credenciales exclusivas
+        en `.env` + 2FA propio y un JWT con rol estricto (`rol: 'SUPER_ADMIN'`) que
+        rechaza cualquier token de usuario estándar (`403 Forbidden`).
+      * Guardar el token administrativo en `sessionStorage` asegura que la sesión
+        del Backoffice se cierre automáticamente apenas se cierra la pestaña.
+    - **Comparación Segura en Tiempo Constante (`crypto.timingSafeEqual`)**:
+      * Comparar secretos de entorno (`ADMIN_PASSWORD`) aplicando SHA-256 +
+        `crypto.timingSafeEqual(hashA, hashB)` evita ataques de tiempo (*timing
+        attacks*) donde un atacante deduce caracteres midiendo milisegundos.
+    - **Moderación, Suspensión en Middleware y Arbitraje de Disputas Escrow**:
+      * Verificar `suspendido` dentro del middleware `verificarToken` y en los
+        endpoints de login bloquea inmediatamente tanto nuevos accesos como sesiones
+        JWT ya abiertas de una cuenta sancionada.
+      * Tabla `reportes_disputas` conectada con botones de reporte en publicaciones
+        y dentro del Chat de Entrega; el Backoffice permite leer el chat como árbitro
+        y ejecutar en 1 clic la liberación de fondos al vendedor (`+1 ⭐`) o el
+        reembolso automático del 100% a todos los compradores/participantes.
+    - **Ergonomía de Bloqueo por Plataforma (PC vs. Móvil)**:
+      * Usar `visibilitychange` indiscriminadamente en PC molesta al usuario cada
+        vez que cambia de pestaña (ej. para revisar el correo). Limitar el bloqueo
+        por `visibilitychange` solo a dispositivos móviles (con margen de 20s) y
+        dejar en PC únicamente el bloqueo por cierre de pestaña (`sessionStorage`)
+        logra seguridad sin fricción.
+    - **Diseño UI de Modo Oscuro Profesional (Desaturación y Contraste)**:
+      * Evitar colores puros al 100% de saturación (como `#000099`) en superficies
+        grandes porque fatigan la vista y chocan con las fotos y acentos de estado.
+      * Los modos oscuros modernos (estilo Apple / Binance / FinTech) usan grises
+        grafito desaturados (`#0B0C10` de fondo, `#181A20` en tarjetas y `#2B3139`
+        en bordes) para maximizar la legibilidad y hacer destacar fotos y botones.
