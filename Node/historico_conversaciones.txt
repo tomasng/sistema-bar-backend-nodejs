@@ -1141,3 +1141,60 @@
      2) **Paso 2:** Despliegue 24/7 en repositorio privado con URL fija HTTPS.
 
 ================================================================================
+
+
+[11/12/2026 - Proyecto 4 Privado V2.6: Sorteos Semanales de Domingo (Low Cost), Múltiples Ganadores (1° a 10°), Segunda Vuelta Protegida, Chat Privado por Puesto, Repetir en 1 Clic y Suscripciones en 3 Planes Editables desde /admin]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Propuso incorporar dos grandes mejoras comerciales:
+     1) **Sorteos Semanales (cada Domingo)** como opción ágil para comercios de
+        barrio (restaurantes, kioscos, etc.), sin tope máximo de montos, con
+        cancelación de hasta 24hs y prohibida dentro de las últimas 24hs previas
+        al cierre.
+     2) **Múltiples Ganadores (`1°`, `2°`, `3°`... hasta `10` puestos)** en
+        cualquier sorteo, exigiendo compromiso en TyC, liberando el Escrow recién
+        cuando confirman todos los puestos, y sumando una **Segunda Vuelta** sin
+        cupones extra si un ganador no confirma dentro del plazo establecido.
+   - Usuario: Pidió detectar posibles conflictos antes de programar y evaluar
+     posibles mejoras complementarias.
+   - Mr Charly: Identificó 4 blindajes clave (congelamiento de Segunda Vuelta si
+     hay disputa abierta para evitar abusos, exigencia de boletos >= ganadores,
+     chat privado aislado por puesto ganador para no exponer direcciones entre
+     ganadores y aviso visible en las últimas 24hs) y propuso el extra **botón
+     `🔁 Repetir para el próximo Domingo`** en 1 clic para comercios.
+   - Usuario: Aprobó la arquitectura completa y dio permiso explícito (`tenes mi
+     permiso`). Mr Charly implementó la tabla #16 `sorteo_ganadores`, `sorteos.js`
+     con Cron de cierre y Segunda Vuelta automática, `chat.js` por puesto,
+     `correos.js`, `seguridad.js`, `admin.js` y toda la interfaz (incluyendo
+     filtro `🗓️ Domingos`, categoría `🍽️ Gastronomía` y cláusulas en TyC).
+   - Usuario: Consultó sobre separar la suscripción mensual en 3 planes
+     (**Ventas**, **Sorteos** y **Combo**) y pidió sugerencia de precios basada
+     en costos reales operativos en Argentina.
+   - Mr Charly: Presentó el cálculo de punto de equilibrio y dos escalas de
+     precios, sugiriendo además guardarlos en tabla `config_planes` editable en
+     vivo desde `/admin` y cobrar solo la diferencia en upgrades a Combo.
+   - Usuario: Eligió la **Escala Estándar** (`$4.500` Ventas / `$6.000` Sorteos
+     / `$8.500` Combo Full) y otorgó permiso explícito (`tenes mi permiso`).
+   - Mr Charly: Creó la tabla #17 `config_planes`, validó permisos por plan en
+     `sorteos.js` y `tienda.js`, implementó el upgrade justo por diferencia en
+     `billetera.js`, sumó la pestaña `💼 Planes y Precios` en `/admin`, renovó
+     el modal de suscripción con las 3 tarjetas dinámicas y verificó los 11
+     archivos con `0 errores` (17 tablas SQLite activas).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público) y Bóveda de Backups Privados:
+     * 17 tablas SQLite (`sorteo_ganadores` + `config_planes`) + backend completo
+       (`sorteos.js`, `billetera.js`, `tienda.js`, `chat.js`, `seguridad.js`,
+       `correos.js`, `admin.js`) + frontends (`sorteame_fullstack.html` y
+       `admin_panel.html`) verificados con `0 errores`.
+     * `ROADMAP_2.0` privado actualizado (Fase 12 completada) y snapshot completo
+       de 13 archivos guardado en bóveda local.
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Avanzar con el **Camino B para Beta Cerrada 24/7 con usuarios reales**:
+     1) **Paso 1:** Blindaje de seguridad de producción (anti-XSS, `helmet` +
+        `rate-limit`, transacciones atómicas y aviso `MODO BETA`).
+     2) **Paso 2:** Despliegue 24/7 en repositorio privado con URL fija HTTPS.
+
+================================================================================

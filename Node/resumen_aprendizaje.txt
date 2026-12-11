@@ -1482,3 +1482,35 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
       * Los modos oscuros modernos (estilo Apple / Binance / FinTech) usan grises
         grafito desaturados (`#0B0C10` de fondo, `#181A20` en tarjetas y `#2B3139`
         en bordes) para maximizar la legibilidad y hacer destacar fotos y botones.
+
+17. Sorteos Semanales (Domingos), Múltiples Ganadores con Segunda Vuelta Anti-Abuso, Chat Aislado por Puesto y Suscripciones SaaS Escalonadas Dinámicas:
+    - **Cálculo Automático de Próximo Domingo (`Date.getDay()`) y Clonación en 1 Clic**:
+      * Calcular `diasHastaDomingo = (7 - ahora.getDay()) % 7` (saltando `+7` días
+        si ya es domingo a menos de 1 hora del cierre) habilita campañas semanales
+        recurrentes de bajo costo para comercios locales, con botón `POST /:id/repetir-semanal`
+        que clona la publicación para el domingo siguiente sin reingresar datos.
+      * Regla temporal diferenciada para modalidades cortas: ventana máxima de
+        24hs desde compra y bloqueo total de cancelación dentro de las últimas 24hs
+        previas al cierre (con aviso preventivo en UI).
+    - **Múltiples Ganadores (`1°` a `10°` puesto) + Segunda Vuelta Protegida (`sorteo_ganadores`)**:
+      * Modelar los puestos en una tabla dedicada `sorteo_ganadores` (`puesto`,
+        `premio_descripcion`, `boleto_id`, `ganador_id`, `estado`, `ronda`,
+        `vence_confirmacion_en`, `boletos_excluidos_json`) permite sortear múltiples
+        premios priorizando participantes distintos y retener el pozo Escrow hasta
+        que el 100% de los puestos confirme recepción.
+      * **Segunda Vuelta sin boletos extra + Congelamiento ante Disputa:** si vence
+        el plazo de confirmación de un puesto, el Cron (o el vendedor) sortea una
+        nueva ronda exclusivamente entre los boletos originales restantes, pero se
+        congela automáticamente si existe una disputa abierta en `reportes_disputas`
+        para impedir que un vendedor malintencionado fuerce el vencimiento.
+      * **Privacidad por Puesto en Chat (`SORTEO_PUESTO`):** cada puesto ganador
+        mantiene su propio hilo privado 1 a 1 con el vendedor, mientras el árbitro
+        en `/admin` visualiza todos los hilos etiquetados por puesto.
+    - **Suscripciones SaaS Escalonadas en BD (`config_planes`) + Upgrade por Diferencia**:
+      * Separar permisos comerciales en 3 planes (`VENTAS`, `SORTEOS`, `COMBO`)
+        almacenados en la tabla `config_planes` (editable en vivo desde `/admin`
+        vía `PUT /api/admin/planes/:codigo`) evita precios fijos en el código ante
+        inflación o promociones.
+      * **Upgrade Justo:** si un vendedor con `VENTAS` o `SORTEOS` vigente sube a
+        `COMBO`, el backend calcula `Math.max(0, precioCombo - precioActual)` y
+        cobra únicamente la diferencia conservando sus días ya pagos.
