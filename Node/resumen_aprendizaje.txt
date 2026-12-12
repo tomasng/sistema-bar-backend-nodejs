@@ -1514,3 +1514,55 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
       * **Upgrade Justo:** si un vendedor con `VENTAS` o `SORTEOS` vigente sube a
         `COMBO`, el backend calcula `Math.max(0, precioCombo - precioActual)` y
         cobra únicamente la diferencia conservando sus días ya pagos.
+
+
+18. Migración a PostgreSQL en la Nube (Neon), Cifrado AES-256-GCM, KYC Móvil por QR, Compresión `<canvas>`, Brevo HTTPS API, Blindaje IP y Deploy 24/7 en Render:
+    - **Migración de SQLite Síncrono a PostgreSQL Asíncrono (`pg.Pool`) + ACID `FOR UPDATE`**:
+      * En producción multiusuario, SQLite en disco local se pierde al reiniciar
+        contenedores cloud efímeros y bloquea escrituras simultáneas. Migrar a
+        **PostgreSQL gestionado (Neon AWS São Paulo)** con `pg.Pool` + SSL
+        (`ssl: { rejectUnauthorized: false }` / `verify-full`) garantiza
+        persistencia real y escalabilidad para miles de usuarios concurrentes.
+      * **Resiliencia ante cierres de conexión inactivas (`ECONNRESET`):** agregar
+        `keepAlive: true`, `idleTimeoutMillis: 20000` y escuchar `pool.on('error', ...)`
+        evita que un corte de red del proveedor tumbe el proceso Node.js.
+      * **Transacciones Atómicas con Bloqueo de Fila (`SELECT ... FOR UPDATE`):**
+        envolver cobros, compra de boletos/stock, retiros y liberación Escrow en
+        `BEGIN ... COMMIT / ROLLBACK` impide condiciones de carrera (*double
+        spending* o sobreventa) cuando dos usuarios operan al mismo milisegundo.
+      * Normalización de tipos: en `pg`, `COUNT(*)` y `SUM()` devuelven strings
+        (`BIGINT`) y la función equivalente a `MAX(0, x)` de SQLite es
+        `GREATEST(0, x)`.
+    - **Cifrado Simétrico Autenticado `AES-256-GCM` y Blindaje Express (`helmet` + `rateLimit`)**:
+      * Cifrar en reposo datos biométricos/documentales sensibles (KYC) con
+        `crypto.createCipheriv('aes-256-gcm', key32Bytes, iv12Bytes)` más su
+        `authTag` (prefijo `ENCv1:`) protege la información incluso ante un
+        acceso indebido a la base de datos.
+      * Aplicar `helmet({ contentSecurityPolicy: false })`, `app.set('trust proxy', 1)`,
+        `express-rate-limit` diferenciado por criticidad (Login/2FA, Admin, API
+        general) y escape HTML anti-XSS endurece la superficie de ataque.
+    - **Handover PC → Celular por QR Efímero y Compresión Automática con `<canvas>`**:
+      * Para equipos de escritorio sin webcam, generar un token efímero en RAM
+        (TTL 5 min, un solo uso) convertido en código QR permite abrir una vista
+        móvil segura por HTTPS (`getUserMedia` exige contexto seguro) y enviar la
+        captura facial en vivo hacia la PC mediante polling cada 2s.
+      * Redimensionar y comprimir imágenes en el navegador con `<canvas>` +
+        `canvas.toDataURL('image/jpeg', 0.78)` reduce subidas de 2–5 MB a ~20–60 KB,
+        evitando cortes de red y ahorrando almacenamiento en base de datos.
+    - **Correos Transaccionales por API HTTPS vs. Bloqueo SMTP en Cloud**:
+      * Plataformas cloud en planes gratuitos (como Render Free) bloquean los
+        puertos SMTP salientes (`25`, `465`, `587`) para prevenir spam.
+      * Implementar envío híbrido mediante **API REST sobre HTTPS (puerto 443)**
+        con `fetch` nativo de Node (ej. Brevo Transactional Email API v3, 300
+        correos/día gratis) resuelve el bloqueo y entrega correos en < 1 segundo.
+    - **Blindaje de Propiedad Intelectual, Repositorio Privado y Cuotas Cloud Gratis**:
+      * Separar el proyecto comercial en su propio repositorio Git **privado** con
+        `.gitignore` estricto, licencia propietaria (`LICENSE` — Todos los derechos
+        reservados, Ley 11.723), `GET /robots.txt` (`Disallow: /`), cabecera
+        `X-Robots-Tag: noindex, nofollow, noarchive` y `<meta name="robots">`
+        impide la indexación en buscadores durante una Beta Cerrada.
+      * **Gestión inteligente de cuotas Free Tier (Render + Neon):** configurar un
+        ping externo (`cron-job.org`) sobre `/api/health` con expresión Crontab
+        `*/10 11-23 * * *` en zona horaria local (`America/Argentina/Buenos_Aires`)
+        mantiene el servidor instantáneo durante el horario activo y permite que
+        Neon escale a cero de madrugada para operar todo el mes a `$0`.

@@ -1198,3 +1198,74 @@
      2) **Paso 2:** Despliegue 24/7 en repositorio privado con URL fija HTTPS.
 
 ================================================================================
+
+
+
+[12/12/2026 - Proyecto 4 Privado V2.7: Migración Cloud a PostgreSQL (Neon), Blindaje Bancario (AES-256-GCM + Helmet + Rate-Limit + ACID), KYC Móvil por QR, Compresión de Fotos, Brevo HTTPS API, Blindaje IP y Deploy 24/7 en Render]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Consultó si convenía continuar con SQLite local o migrar a
+     PostgreSQL en la nube pensando en escalar a miles de usuarios concurrentes
+     y evaluar la seguridad de los datos.
+   - Mr Charly: Explicó las limitaciones de SQLite en despliegues cloud efímeros
+     y la seguridad de PostgreSQL gestionado (TLS, aislamiento, backups y locks
+     ACID). El usuario aprobó migrar a **Neon PostgreSQL (AWS São Paulo)** y
+     creó su proyecto + cadena de conexión segura en `Node/.env`.
+   - Usuario: Otorgó permiso explícito (`tenes mi permiso`) para migrar toda la
+     plataforma privada a PostgreSQL asíncrono y sumar blindaje de producción.
+   - Mr Charly: Instaló `pg`, `helmet` y `express-rate-limit`, creó el módulo
+     `proteccion.js` (`AES-256-GCM` para bóveda KYC, anti-XSS y rate limiters),
+     reescribió `database.js` (`pg.Pool` con `keepAlive` y manejador de errores)
+     y convirtió los 6 módulos + servidor a `async/await` con transacciones ACID
+     (`SELECT ... FOR UPDATE`), `package.json` autónomo, `/api/health` y banner
+     `MODO BETA CERRADA`.
+   - Usuario: Probó el registro en vivo desde PC sin cámara y consultó cómo
+     resolver la verificación facial en esos casos; luego probó por túnel HTTPS
+     y detectó dos detalles reales (URL QR abriendo por HTTP en iPhone y subidas
+     pesadas de fotos abortando en túnel gratuito).
+   - Mr Charly: Con permiso del usuario, construyó el flujo completo de **KYC
+     Facial Móvil por QR** (`kyc_movil.html` + tokens efímeros de 5 min +
+     redirección forzada a HTTPS) y agregó compresión automática con `<canvas>`
+     (`360px` avatares / `900px` publicaciones en JPEG `0.78`). El usuario validó
+     registro real, login en `/admin`, suscripción, foto de perfil y publicación
+     en vivo contra Neon PostgreSQL (`perfecto`).
+   - Usuario: Eligió avanzar con el despliegue **24/7 en la nube (Render)** con
+     repositorio 100% privado y preguntó cómo proteger su propiedad intelectual
+     y evitar visibilidad pública durante la Beta Cerrada.
+   - Mr Charly: Creó el blindaje IP/Beta (`.gitignore` interno estricto, `LICENSE`
+     propietaria Ley 11.723, `robots.txt`, `X-Robots-Tag: noindex`, `<meta
+     robots>`, pie legal y puntos INPI/DNDA), inicializó el repositorio Git
+     privado independiente y realizó el push limpio (cero secretos ni `.db`).
+   - Usuario: Configuró el Web Service gratuito en **Render.com** (plan `$0`,
+     7 variables de entorno) y el deploy encendió **Live** al primer intento
+     conectado a Neon PostgreSQL (17 tablas).
+   - Usuario: Al probar login desde celular reportó que no llegaba el correo
+     desde Render. Mr Charly diagnosticó el bloqueo de puertos SMTP (`465/587`)
+     en Render Free y guió la configuración de **Brevo API HTTPS (puerto 443)**;
+     con permiso del usuario integró soporte híbrido en `correos.js`, subió el
+     parche con deploy automático en Render y el usuario confirmó que el correo
+     llegó al instante (`llego`).
+   - Finalmente, se calculó la cuota mensual gratuita de Render + Neon y el
+     usuario configuró un job programado en `cron-job.org` (`*/10 11-23 * * *`,
+     `America/Argentina/Buenos_Aires`) apuntando a `/api/health` para mantener
+     la plataforma rápida en horario activo a `$0/mes`.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente) + Bóveda de Backups Privados:
+     * 17 tablas en **Neon PostgreSQL (AWS São Paulo)** + `proteccion.js` +
+       `kyc_movil.html` + `package.json` + `.gitignore` interno + `LICENSE` +
+       backend completo migrado a async/ACID + `correos.js` con Brevo HTTPS API.
+     * Checklist legal privado (Puntos 4.5, 4.6, 5.4, 6.1 y 6.2 actualizados),
+       `ROADMAP_2.0` privado (Fase 13 completada) y snapshot completo de 18
+       archivos guardado en bóveda local (`snapshot_2026-12-12_v2.7`).
+   - Node/package.json, Node/package-lock.json, Node/historico_conversaciones.txt,
+     Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Iniciar pruebas de **Beta Cerrada** con usuarios reales de confianza sobre
+     la plataforma desplegada 24/7 en Render + Neon + Brevo, recopilar feedback
+     de uso real y avanzar con **Armado de CV, LinkedIn y Postulaciones** cuando
+     el usuario lo indique.
+
+================================================================================
