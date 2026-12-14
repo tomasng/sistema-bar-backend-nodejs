@@ -1566,3 +1566,47 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
         `*/10 11-23 * * *` en zona horaria local (`America/Argentina/Buenos_Aires`)
         mantiene el servidor instantáneo durante el horario activo y permite que
         Neon escale a cero de madrugada para operar todo el mes a `$0`.
+
+
+19. Sistema Completo de Transferencias y Alias en Vivo, Prevención de Deadlocks ACID, Grilla Móvil de 2 Columnas y Ubicación con Privacidad por Diseño:
+    - **Índice Único Parcial en PostgreSQL y Validación de Alias / CBU-CVU**:
+      * Cuando una columna opcional debe ser única solo cuando tiene valor
+        (como un alias personalizable), en PostgreSQL se usa un índice único
+        parcial insensible a mayúsculas:
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_alias ON usuarios (LOWER(alias)) WHERE alias <> '';`
+      * Reglas de formato bancario en Argentina:
+        - Alias: 6 a 20 caracteres (`a-z`, `0-9`, `.`, `-`), sin espacios ni
+          puntos/guiones consecutivos ni al inicio/final.
+        - CBU / CVU: exactamente 22 dígitos numéricos (`/^\d{22}$/`).
+      * **UX en tiempo real con Debounce (~280ms):** al escribir en el input de
+        alias, se consulta `GET /verificar-alias` para pintar borde y aviso en
+        rojo si ya está en uso (bloqueando el guardado) o en verde si está libre,
+        acompañado de chips clickeables con sugerencias libres generadas desde el
+        backend (`GET /sugerencias-alias`).
+    - **Prevención de Deadlocks en Transferencias P2P ACID (`FOR UPDATE` Ordenado)**:
+      * Si el usuario A transfiere al usuario B al mismo milisegundo en que B
+        transfiere a A, bloquear las filas en orden distinto provoca un *deadlock*.
+      * Solución estándar en bases de datos bancarias: ordenar ambos IDs
+        ascendentemente (`[idA, idB].sort((a,b) => a - b)`) y ejecutar un único
+        `SELECT ... WHERE id = $1 OR id = $2 ORDER BY id ASC FOR UPDATE` antes de
+        debitar y acreditar dentro de `db.transaction`.
+    - **Acreditación Configurable (`BETA_AUTO` vs `MANUAL_ADMIN`) y Agenda de Retiros**:
+      * Modelar los datos oficiales de transferencia en una tabla singleton
+        (`CHECK (id = 1)`) editable desde `/admin` permite actualizar Alias/CBU y
+        alternar entre acreditación automática (Beta) y validación manual con
+        comprobante comprimido (`solicitudes_transferencia` con `FOR UPDATE` al
+        aprobar para impedir doble acreditación).
+      * Una tabla dedicada `cuentas_retiro` con flag `es_principal` permite
+        agendar múltiples cuentas externas (MercadoPago, bancos, billeteras) y
+        seleccionarlas en 1 clic al retirar.
+    - **Grilla Móvil de 2 Columnas Estilo Marketplace + Privacidad por Diseño en Ubicación**:
+      * En `@media (max-width: 680px)`, usar `grid-template-columns: repeat(2, minmax(0, 1fr))`
+        junto con alturas de foto uniformes (`object-fit: cover`), truncado a 2
+        líneas (`-webkit-line-clamp: 2`) y separación `.card-mobile-only` /
+        `.card-desktop-only` multiplica la visibilidad del catálogo en celular,
+        delegando los controles completos a la vista de Detalle al tocar la tarjeta.
+      * **Privacy by Design:** almacenar `provincia`, `ciudad`, `barrio` y `calle`
+        para entregas y pre-carga en formularios, pero **excluir `calle` en las
+        consultas públicas** (`SELECT` explícito / desestructuración) para mostrar
+        al público únicamente `Barrio, Ciudad, Provincia` y proteger el domicilio
+        exacto de cada vendedor.

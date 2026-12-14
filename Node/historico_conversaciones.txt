@@ -1269,3 +1269,62 @@
      el usuario lo indique.
 
 ================================================================================
+
+
+
+[14/12/2026 - Proyecto 4 Privado V2.8/V2.9: Sistema Completo de Transferencias y Alias con Semáforo en Vivo, Transferencias P2P ACID, Agenda de Retiros, Comprobantes en /admin, Grilla Móvil de 2 Columnas, Ubicación con Calle Privada y Guía para Testers]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Consultó cómo avanzar con la configuración de transferencias y
+     elección de alias dentro de la billetera virtual de su plataforma privada.
+   - Mr Charly: Propuso una arquitectura integral en 3 piezas (1. Alias propio
+     editable + CVU virtual Beta + transferencias P2P entre usuarios; 2. Agenda
+     de cuentas/alias externos de retiro con cuenta principal; 3. Configuración
+     del alias oficial de cobro + modo Beta/Manual con comprobantes desde
+     `/admin`), aclarando qué opera hoy en Neon y cómo se conecta luego a un
+     PSP regulado por el BCRA.
+   - Usuario: Eligió implementar las 3 piezas completas para la Beta y otorgó
+     permiso explícito (`tenes mi permiso`). Mr Charly creó las tablas #18–#20
+     en Neon (`cuentas_retiro`, `config_transferencia`, `solicitudes_transferencia`),
+     implementó las rutas ACID anti-deadlock (`FOR UPDATE` ordenado), la nueva
+     pestaña `🏦 Transferencias` en `/admin`, los correos transaccionales por
+     Brevo y la interfaz completa en Billetera, desplegando a producción.
+   - Usuario: Compartió una captura de referencia estilo Mercado Libre
+     consultando pros y contras de mostrar las publicaciones de a 2 columnas
+     lado a lado en celular.
+   - Mr Charly: Explicó los pros (doble descubrimiento y estética e-commerce) y
+     contras (tarjetas densas que no entran en media pantalla), proponiendo una
+     grilla móvil de 2 columnas compactas que abren la vista completa de Detalle
+     al tocarlas.
+   - Usuario: Aprobó la grilla de 2 columnas y pidió sumar: (a) ubicación
+     (`Provincia`, `Ciudad`, `Barrio`, `Calle`) en registro inicial, editable en
+     Configuración y heredada en Ventas/Sorteos; (b) sugerencias automáticas de
+     alias y aviso rojo en vivo si un alias ya está en uso; y (c) un archivo
+     `.txt` paso a paso para compartir con los testers de la Beta Cerrada,
+     otorgando permiso explícito (`tenes mi permiso`).
+   - Mr Charly: Recomendó mantener la `Calle` privada (mostrando al público solo
+     `Barrio, Ciudad, Provincia` por seguridad) y, tras aprobación, implementó
+     todas las columnas y rutas, la barrita rápida de ubicación, el verificador
+     de alias en vivo con debounce y chips de sugerencias libres, la grilla móvil
+     de 2 columnas para Sorteos y Tienda, y redactó la guía `.txt` para testers,
+     validando todo con `0 errores` y desplegando a producción.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * 20 tablas en **Neon PostgreSQL** + `database.js`, `billetera.js`,
+       `seguridad.js`, `sorteos.js`, `tienda.js`, `admin.js`, `correos.js`,
+       frontend principal, `admin_panel.html` y `.gitignore` interno
+       verificados con `0 errores`.
+     * Guía paso a paso `.txt` creada para compartir con testers (excluida del
+       deploy), `ROADMAP_2.0` privado actualizado (Fase 14 completada) y snapshot
+       completo de 19 archivos guardado en bóveda local (`snapshot_2026-12-14_v2.9`).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Compartir la guía `.txt` y el enlace de producción con los primeros testers
+     reales de la Beta Cerrada, recopilar feedback de uso móvil/transferencias y
+     avanzar con **Armado de CV, LinkedIn y Postulaciones** cuando el usuario lo
+     indique.
+
+================================================================================
