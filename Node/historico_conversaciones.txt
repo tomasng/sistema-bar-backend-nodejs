@@ -1328,3 +1328,60 @@
      indique.
 
 ================================================================================
+
+
+
+[15/12/2026 - Proyecto 4 Privado V3.0/V3.2: Social Marketplace (Seguir + Guardados + Filtro Ubicación), Billetera Home Banking Móvil, Íconos Minimalistas SVG, Buscador tipo Google, Deep Links + Open Graph + Placa HD 9:16 con QR, Visitas, Publicaciones Destacadas y Zona Horaria Argentina 24 hs]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Contó que ya están sumando testers reales de confianza a la Beta
+     Cerrada y propuso incorporar funciones sociales y de descubrimiento:
+     **seguir usuarios**, **guardar publicaciones** y **filtrar el feed por
+     ubicación**, además de transformar **Billetera en celular** en botones de
+     acceso rápido a pantallas dedicadas (manteniendo la vista completa en PC) y
+     unificar todos los íconos de la app a un estilo **minimalista**.
+   - Mr Charly: Diseñó la arquitectura V3.0 (tablas #21 `seguidores` y #22
+     `publicaciones_guardadas`, aviso automático en campana a seguidores al
+     publicar, Billetera tipo Home Banking en móvil con CSS sin duplicar
+     formularios e íconos vectoriales SVG minimalistas). Con permiso explícito
+     (`tenes mi permiso`), lo implementó, validó y desplegó a producción.
+   - Usuario: Revisó el resultado en vivo y pidió pulir la barra superior y el
+     buscador: subir `Ubicación` a la barra de categorías, quitar su dirección
+     del feed (solo visible en Perfil), buscar por ubicación en el buscador,
+     agregar la cruz `✕` para limpiar, sugerencias con flecha diagonal `↖` estilo
+     Google/redes, y 2 botones solo ícono SVG (Sorteos y Tienda) al inicio de la
+     barra. Con permiso explícito, Mr Charly implementó y desplegó todo (V3.1).
+   - Usuario: Consultó cómo funcionan los links para compartir en Instagram
+     Historias, Reels, comentarios y PC, y si convenía cobrar un cargo extra por
+     marketing del vendedor.
+   - Mr Charly: Explicó la regla de crecimiento orgánico (nunca cobrar por
+     compartir hacia afuera; sí monetizar con **Publicaciones Destacadas**
+     internas y métricas), proponiendo 3 entregables a costo `$0`: (1) Deep Links
+     + Open Graph con foto real (`/s/:id`, `/p/:id`, `/u/:nombre` +
+     `/api/og-img`), (2) Generador automático de Placa HD `9:16` con QR para
+     Historias/WhatsApp, y (3) Contador de visitas + Destacados (3d/7d editables
+     en `/admin`). El usuario aprobó hacer las 3 con permiso explícito (V3.2).
+   - Usuario: Detectó un desfasaje horario en cierres (`03:00:00`) y pidió formato
+     estricto **24 hs** sin ambigüedad AM/PM. Mr Charly diagnosticó el reloj UTC
+     de Render vs Argentina (`UTC-3`) y, con permiso explícito, corrigió los
+     cálculos del servidor a `UTC-3` exacto, reemplazó el selector de hora por
+     una lista 24 hs (`00:00 hs` a `23:30 hs`) y estandarizó todas las fechas con
+     `hour12: false` en hora Argentina.
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * 23 tablas en **Neon PostgreSQL** + `database.js`, servidor principal,
+       `seguridad.js`, `billetera.js`, `sorteos.js`, `tienda.js`, `admin.js`,
+       frontend principal y `admin_panel.html` verificados con `0 errores`.
+     * `ROADMAP_2.0` privado actualizado (Fase 15 completada) y snapshot completo
+       de 19 archivos guardado en bóveda local (`snapshot_2026-12-15_v3.2`).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar las pruebas en vivo de la **Beta Cerrada** con testers reales
+     (probando Deep Links en WhatsApp/IG, Placa 9:16, Billetera móvil, Seguir/
+     Guardados y cierres en hora Argentina 24 hs) y avanzar con **Armado de CV,
+     LinkedIn y Postulaciones** cuando el usuario lo indique.
+
+================================================================================

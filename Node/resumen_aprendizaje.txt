@@ -1610,3 +1610,50 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
         consultas públicas** (`SELECT` explícito / desestructuración) para mostrar
         al público únicamente `Barrio, Ciudad, Provincia` y proteger el domicilio
         exacto de cada vendedor.
+
+
+20. Social Marketplace (Seguir + Guardados), Billetera Móvil tipo Home Banking, Íconos Minimalistas SVG, Buscador tipo Google, Deep Links + Open Graph, Placa HD 9:16 con QR, Publicaciones Destacadas y Zona Horaria 24 hs en Cloud UTC:
+    - **Relaciones Sociales con Restricciones SQL (`seguidores` y `publicaciones_guardadas`)**:
+      * Evitar auto-seguimientos y duplicados directamente en PostgreSQL mediante
+        `CONSTRAINT chk_no_autoseguir CHECK (seguidor_id <> seguido_id)` y
+        `UNIQUE (seguidor_id, seguido_id)`, e igual unicidad en favoritos
+        `UNIQUE (usuario_id, tipo, referencia_id)`.
+      * Al publicar un nuevo artículo o sorteo, consultar `SELECT seguidor_id FROM
+        seguidores WHERE seguido_id = $1` e insertar notificaciones automáticas
+        crea un bucle de retención orgánico sin depender de servicios push pagos.
+    - **UX Móvil sin Duplicar Formularios (Home Banking Adaptativo + SVG Minimalistas)**:
+      * Reemplazar emojis de sistema por trazos vectoriales `<svg stroke="currentColor"
+        fill="none" stroke-width="1.9">` unifica la identidad visual en iOS, Android y PC.
+      * Usar `display: contents` + clases de sub-vista en `@media (max-width: 768px)`
+        permite mostrar en PC todos los paneles de la billetera en grilla y en celular
+        un menú limpio de 6 accesos rápidos que abren cada operación en su propia
+        sub-pantalla enfocada con botón `Volver`, reutilizando exactamente los mismos
+        formularios HTML.
+    - **Buscador tipo Google y Píldora Nativa de Ubicación sin Recorte (`overflow-x`)**:
+      * Superponer un `<select>` nativo transparente (`position: absolute; inset: 0;
+        opacity: 0`) sobre una píldora estilizada dentro de una barra con scroll
+        horizontal (`overflow-x: auto`) permite usar selectores nativos de iOS/Android
+        sin sufrir recortes de `z-index` ni `overflow`.
+      * Combinar texto de ubicación en la búsqueda multi-palabra, botón `✕` para
+        limpiar y sugerencias con flecha diagonal `↖` (`cargarEnBuscadorSinCerrar`)
+        reproduce el patrón estándar de Google y redes sociales.
+    - **Deep Links, Open Graph Dinámico sin Storage Externo y Placas 9:16 en `<canvas>`**:
+      * Inyectar meta tags `og:title`, `og:description`, `og:image` y `og:url` desde
+        Express en rutas cortas (`/s/:id`, `/p/:id`, `/u/:nombre`) junto con un
+        endpoint `/api/og-img/:tipo/:id` que decodifica DataURL Base64 a `Buffer`
+        binario con `Cache-Control` habilita tarjetas con foto real en WhatsApp y
+        redes sociales a costo `$0`.
+      * Generar en el navegador una placa vertical HD (`1080×1920`) en `<canvas>` con
+        foto, título, precio, cierre y Código QR hacia el Deep Link (compartible vía
+        `navigator.share({ files: [file] })` o descarga PNG) potencia la difusión en
+        Historias de Instagram y Estados de WhatsApp.
+    - **Publicaciones Destacadas y Zona Horaria Exacta en Servidores Cloud UTC**:
+      * Priorizar publicaciones destacadas en SQL con
+        `ORDER BY CASE WHEN COALESCE(destacado_hasta, 0) > $1 THEN 0 ELSE 1 END, id DESC`
+        y precios editables en `/admin` crea monetización interna nativa.
+      * Los servidores cloud (Render, AWS, Railway) ejecutan Node en **UTC (+0)**,
+        por lo que usar `Date.setHours()` desplaza las horas respecto a Argentina
+        (`UTC-3`). Construir las fechas con `Date.UTC(..., hh + 3, mm)` y formatear
+        siempre con `{ timeZone: 'America/Argentina/Buenos_Aires', hour12: false }`
+        garantiza horarios exactos en formato **24 hs (`hh:mm hs`)** sin ambigüedad
+        AM/PM ni desfasajes entre servidor y cliente.
