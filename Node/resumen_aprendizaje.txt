@@ -1657,3 +1657,39 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
         siempre con `{ timeZone: 'America/Argentina/Buenos_Aires', hour12: false }`
         garantiza horarios exactos en formato **24 hs (`hh:mm hs`)** sin ambigüedad
         AM/PM ni desfasajes entre servidor y cliente.
+
+
+21. Optimización de Producción (Índices PostgreSQL, Fin del N+1, GZIP, Fail-Fast de Secretos), Pulido iOS Safari y Splash Screen Inteligente con Brillo Diagonal:
+    - **Eliminación de Consultas `N+1` con `ANY($1::int[])` y Agrupación en `Map`**:
+      * Ejecutar consultas dentro de un `Promise.all(items.map(...))` multiplica los
+        viajes de red (`1 + 2N` queries; con 100 registros son 201 viajes a Neon).
+      * Solución escalable: recopilar los IDs (`const ids = filas.map(x => x.id)`) y
+        ejecutar 2 consultas masivas con `WHERE sorteo_id = ANY($1::int[])`,
+        agrupando los resultados en `Map` en memoria en tiempo O(N) → siempre **3
+        consultas totales** sin importar cuántos registros existan.
+    - **Índices Compuestos en PostgreSQL (`CREATE INDEX IF NOT EXISTS`)**:
+      * Crear índices alineados con los `WHERE` y `ORDER BY` reales (por ejemplo
+        `(estado, destacado_hasta DESC, id DESC)`, `(usuario_id, leida, id DESC)`,
+        `(sorteo_id, estado)`) evita escaneos completos de tabla (*Sequential Scans*)
+        cuando las tablas crecen a miles de filas.
+    - **Compresión HTTP GZIP (`compression`) y Fail-Fast de Secretos en Producción**:
+      * Montar `app.use(compression())` en Express reduce el peso de archivos HTML
+        y respuestas JSON en ~75–80% (~366 KB → ~70 KB), acelerando drásticamente la
+        carga en redes móviles 4G.
+      * **Regla Fail-Fast:** en producción (`process.env.RENDER` / `NODE_ENV === 'production'`),
+        nunca permitir fallbacks de texto plano para `JWT_SECRET` ni
+        `KYC_ENCRYPTION_KEY`; abortar el arranque con `process.exit(1)` si falta
+        cualquiera de las variables críticas.
+    - **Fallback de Imágenes Offline (SVG DataURL) y Estabilidad Flex en iOS Safari**:
+      * Reemplazar placeholders de terceros (`via.placeholder.com`, caído) por un
+        DataURL `data:image/svg+xml` inline elimina dependencias externas rotas.
+      * En contenedores `display: flex` con scroll horizontal en iOS Safari, todo
+        elemento con `overflow: hidden` debe llevar `flex-shrink: 0; white-space: nowrap;`
+        para evitar que Safari lo comprima visualmente.
+    - **Splash Screen Inteligente en CSS Puro (60 FPS + Sincronizado con Carga Real)**:
+      * Animar un degradado metálico inclinado a `120deg` con `background-clip: text`
+        y `background-size: 260% 100%` genera un reflejo diagonal fluido a 60 FPS
+        sin videos ni GIFs (0 KB extra).
+      * Sincronizar su cierre con `Promise.race([Promise.all([minimoVisual,
+        Promise.allSettled(tareasArranque)]), topeMaximo])` oculta la latencia real
+        de las peticiones iniciales a PostgreSQL y entrega la pantalla ya poblada.

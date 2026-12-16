@@ -1385,3 +1385,64 @@
      LinkedIn y Postulaciones** cuando el usuario lo indique.
 
 ================================================================================
+
+
+
+[16/12/2026 - Proyecto 4 Privado V3.3: Auditoría Integral, Combo Turbo de Rendimiento y Seguridad (12 Índices PostgreSQL + Fin del N+1 + GZIP + Fail-Fast + SVG Fallback), Privacidad en Placeholders, Pulido UX iPhone y Splash Screen Dorado Inteligente]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Pidió realizar una auditoría técnica honesta de toda la aplicación
+     (backend, base de datos, seguridad y frontend) con sugerencias concretas de
+     mejora.
+   - Mr Charly: Inspeccionó todos los módulos, tamaños de archivos, patrones SQL
+     y seguridad, calificando la plataforma en **9/10 para Beta Cerrada** y
+     detectando 5 mejoras clave priorizadas: eliminar consultas `N+1` en el
+     listado de sorteos, crear índices SQL en Neon, activar compresión `gzip`,
+     reemplazar referencias caídas de `via.placeholder.com` por SVG local y
+     aplicar fail-fast en secretos de producción.
+   - Usuario: Consultó dos avisos del editor (un conflicto de pestaña vieja en
+     `seguridad.js` que se evitó pisar con `Overwrite`, y un aviso de
+     actualización de Antigravity) y luego dio permiso explícito (`tenes mi
+     permiso`) para ejecutar el **Combo Turbo de Optimización**.
+   - Mr Charly: Instaló `compression`, creó **11 índices nuevos en PostgreSQL**
+     (12 en total), reescribió el listado de sorteos con consultas masivas
+     `ANY($1::int[])` agrupadas en `Map` (de `1+2N` a siempre 3 consultas),
+     activó `gzip`, reemplazó los 7 placeholders rotos por `IMG_FALLBACK_SVG`
+     inline, aplicó fail-fast de `JWT_SECRET` / `KYC_ENCRYPTION_KEY` en
+     producción y desplegó a Render.
+   - Usuario: Compartió una captura de un tester registrándose y pidió quitar su
+     nombre real de los placeholders reemplazándolo por ejemplos divertidos
+     (`Scoby Jhons`), lo cual se aplicó junto con `Av. Siempre Viva 742`.
+   - Usuario: Compartió una captura real en iPhone consultando si se detectaban
+     errores visuales. Mr Charly identificó 4 detalles (píldora `Ubicación`
+     aplastada en iOS Safari por falta de `flex-shrink: 0`, botones solo-PC
+     visibles en móvil, recuadro extra en Tienda restando ancho a las 2 columnas
+     y placeholder cortado en el buscador) y, con permiso explícito, corrigió y
+     desplegó los 4 ajustes.
+   - Usuario: Propuso agregar un **Splash Screen** inicial con letras doradas y
+     un reflejo diagonal de izquierda a derecha, consultando si ayudaba con la
+     carga real. Mr Charly explicó cómo sincronizarlo con las peticiones iniciales
+     a Neon (`Promise.allSettled`) y ofreció 3 estilos tipográficos; el usuario
+     eligió la **Opción B** (dorado metálico cepillado + reflejo diagonal 120° +
+     barrita dorada) y otorgó permiso explícito (`tenes mi permiso`), quedando
+     implementado, desplegado y validado en vivo (`quedo genial!`).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * 23 tablas + **12 índices** en **Neon PostgreSQL** + `database.js`,
+       `sorteos.js`, `billetera.js`, `proteccion.js`, `seguridad.js`, `admin.js`,
+       servidor principal, `package.json` (`compression`) y frontend principal
+       verificados con `0 errores`.
+     * `ROADMAP_2.0` privado actualizado (Fase 16 completada) y snapshot completo
+       de 19 archivos guardado en bóveda local (`snapshot_2026-12-16_v3.3`).
+   - Node/package.json, Node/package-lock.json, Node/historico_conversaciones.txt,
+     Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Continuar recopilando feedback real de los testers de la Beta Cerrada sobre
+     la versión optimizada **V3.3** y avanzar con **Armado de CV, LinkedIn y
+     Postulaciones** (o próximas mejoras que surjan de las pruebas) cuando el
+     usuario lo indique.
+
+================================================================================
