@@ -1693,3 +1693,47 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
       * Sincronizar su cierre con `Promise.race([Promise.all([minimoVisual,
         Promise.allSettled(tareasArranque)]), topeMaximo])` oculta la latencia real
         de las peticiones iniciales a PostgreSQL y entrega la pantalla ya poblada.
+
+
+
+22. Blindaje de Inputs Monetarios, Selector Híbrido con Tablero Deslizante e Índice Único Parcial, y Auditoría Profesional UI/UX (`Impeccable`: `harden`, `audit`, `colorize/clarify`, `polish`):
+    - **Bug Clásico de `<input type="number">` en FinTech Web (Scroll Accidental y Miles AR)**:
+      * Cuando un `<input type="number">` mantiene el foco y el usuario hace scroll con la
+        rueda del mouse o trackpad para llegar al botón de envío, los navegadores restan/suman
+        de a 1 por tick (pudiendo transformar `100000` en `99947` sin aviso); además, escribir
+        `100.000` con punto de miles se interpreta erróneamente como `100`.
+      * Solución robusta: usar `type="text" inputmode="numeric"` en campos de dinero (abre
+        teclado numérico móvil sin flechas ni scroll), bloquear `wheel` globalmente sobre
+        `input[type="number"]`, normalizar formato argentino (`100.000` / `100000`) en cliente
+        y servidor (`parsearMontoEntero`), y mostrar el total formateado en vivo directo en
+        el botón de confirmación.
+    - **Ventana Deslizante (*Sliding Window*) + Índice Único Parcial en PostgreSQL**:
+      * Para elegir números en sorteos de canasta abierta sin colgar el navegador dibujando
+        miles de celdas, se renderiza siempre una ventana liviana de ~100 botones que se centra
+        automáticamente alrededor del número buscado (ej. escribir `250` desliza el tablero a
+        `200`–`300`) con semáforo visual (libre, ocupado sin exponer dueño, seleccionado) y
+        selección híbrida (manual + chips rápidos `Azar +1/+3/+5`).
+      * En PostgreSQL, un **índice único parcial** (`CREATE UNIQUE INDEX ... ON boletos
+        (sorteo_id, numero_elegido) WHERE estado = 'ACTIVO'`) combinado con `FOR UPDATE` y
+        respuesta HTTP `409 Conflict` impide físicamente ventas duplicadas del mismo número
+        mientras permite reutilizar un número si un boleto fue cancelado.
+    - **Auditoría Dual-Agent UI/UX (`Impeccable`) y 4 Pilares de Calidad en Producción**:
+      * **Hardening FinTech (`harden`):** modal único de confirmación basado en `Promise` antes
+        de acciones irreversibles (transferir, retirar, liberar Escrow, cerrar sorteo), helper
+        `ejecutarAccionProtegida` (lock + `aria-busy` + `try/catch` anti doble-cobro en 3G/4G),
+        `escapeHTML()` en toda interpolación de usuario (anti-XSS), `history.pushState` +
+        `popstate` para que el gesto Atrás del celular no saque al usuario de la app, y
+        auto-bloqueo móvil razonable (`3 min`, pausado al copiar Alias/CBU para ir al banco).
+      * **Accesibilidad (`audit` — WCAG AA):** nunca usar `user-scalable=no` (WCAG 1.4.4),
+        definir `:focus-visible`, `@media (prefers-reduced-motion: reduce)`, `color-scheme`,
+        landmarks (`<main>`, `<nav>`, `<h1>`), `role="dialog" aria-modal="true"` + cierre con
+        `Escape`, fallback manual en cámara KYC, `tabindex="0"` en cajas con scroll y
+        asociación programática `<label for>`.
+      * **Theming y Contraste (`colorize` + `clarify`):** mantener la identidad de marca en
+        Modo Oscuro y remapear tokens semánticos oscurecidos en Modo Claro para cumplir
+        contraste `>= 4.5:1` (AA), subir micro-textos móviles a `>= 12px`, sincronizar
+        `meta[name="theme-color"]` y mapear enums técnicos de BD a etiquetas legibles.
+      * **Pulido UX y Rendimiento (`polish`):** pastilla de saldo con **ojito de privacidad**
+        (`$ •••••`) en subvistas móviles y checkout con CTA directo `"Cargar saldo"`,
+        `loading="lazy" decoding="async"` en imágenes del feed, debounce en buscador y
+        animación de drawer por GPU (`transform: translateX`).

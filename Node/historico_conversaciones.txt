@@ -1446,3 +1446,79 @@
      usuario lo indique.
 
 ================================================================================
+
+
+
+[17/12/2026 - Proyecto 4 Privado V3.4: Feedback Real de Testers, Blindaje de Montos Argentinos, Selector Híbrido con Tablero Deslizante de 100 Números + Índice Único ACID, e Instalación + Auditoría Completa Impeccable (4 Fases)]
+--------------------------------------------------------------------------------
+1. Resumen del Diálogo:
+   - Usuario: Compartió dos hallazgos reales detectados por testers en producción:
+     1) Un tester escribió `100000` al cargar saldo y se le acreditó `99947` (`-53`).
+     2) El botón de participación (`Asignar Automático`) no mostraba la suma total
+        del gasto al cambiar la cantidad y pidió renombrarlo a **`Participar`**.
+   - Mr Charly: Inspeccionó backend y frontend, confirmó que el servidor no cobra
+     ni descuenta nada y diagnosticó la causa raíz clásica de `<input type="number">`
+     (el scroll de mouse/trackpad sobre el campo enfocado resta de a 1 por tick;
+     además `100.000` con punto de miles se parsea mal). Con permiso explícito
+     (`tenes mi permiso`), blindó los 3 campos de dinero (`inputmode="numeric"`,
+     bloqueo global de `wheel`, `parsearMontoEntero`, chips rápidos `$5.000`–`$100.000`
+     y monto en vivo en el botón) y actualizó el botón `Participar` con total en vivo
+     y aviso de saldo insuficiente, desplegando a Render.
+   - Usuario: Propuso evolucionar la participación permitiendo al cliente elegir su
+     propio número (verde disponible / rojo ocupado sin revelar dueño), sumar un
+     botón de asignación automática aparte, dejar un solo botón de `Comprar` con el
+     total, y mostrar una ventana de los **100 números que rodean al elegido** (ej.
+     escribir `#250` muestra del `200` al `300`).
+   - Mr Charly: Validó la idea (0 conflicto con la Canasta Segura) y, con permiso
+     explícito (`tenes mi permiso`), agregó el **índice único parcial #13** en Neon
+     PostgreSQL (`WHERE estado = 'ACTIVO'`), actualizó el endpoint ACID de compra
+     con soporte manual + automático y manejo `409`, y construyó el **selector híbrido
+     con tablero deslizante de 100 números** + botón único `Comprar`, desplegando a
+     Render.
+   - Usuario: Consultó cómo instalar el skill **Impeccable** para auditar el diseño
+     de la aplicación y dio permiso explícito (`tenes mi permiso`) para instalarlo en
+     modo global (`v4.13.16`) y ejecutar **`audit` + `critique`** completo.
+   - Mr Charly: Instaló Impeccable globalmente en `~/.gemini/config/skills/impeccable`,
+     ejecutó una evaluación dual-agent aislada (revisión heurística sin anclaje +
+     escaneo determinístico `impeccable detect --json`) y entregó el informe completo
+     (`7/20` auditoría técnica, `17/40` heurísticas de Nielsen, `30` hallazgos `P0–P3`).
+   - Usuario: Indicó que quería **conservar su identidad en Dorado** y otorgó permiso
+     explícito (`tenes mi permiso`) paso a paso para ejecutar las **4 fases de mejora**:
+     * **Paso 1 (`harden`):** Modal de confirmación FinTech (P2P auto-verificado,
+       Retiros, Confirmar Premio Escrow, Cerrar Sorteo y Cancelar Boleto),
+       `ejecutarAccionProtegida` anti doble-cobro, `escapeHTML()` anti-XSS,
+       `safeJsonParse()`, auto-bloqueo móvil ampliado a `3 min` (pausado al copiar
+       Alias/CBU oficial) y soporte real de botón Atrás (`pushState` + `popstate`)
+       + tecla `Escape`.
+     * **Paso 2 (`audit`):** Habilitación de zoom móvil (WCAG 1.4.4), `:focus-visible`
+       dorado, `prefers-reduced-motion`, `color-scheme`, `<main>`/`<nav>`/`<h1>`,
+       `role="dialog"` en modales, captura manual de respaldo en KYC facial (3s),
+       `tabindex="0"` + desbloqueo seguro en T&C Paso 4, alertas persistentes para
+       errores/2FA y asociación automática `<label for>` + `alt`.
+     * **Paso 3 (`colorize` + `clarify`):** Hero de Billetera pasado a **Negro
+       Grafito + Dorado** (manteniendo intacto el splash dorado metálico), Modo Claro
+       100% WCAG AA, contraste AA en `.btn-red`/`.btn-purple`/`.rule-pill`, barra
+       móvil en `12px`, textos de ayuda en `12.48px` y traducción de todos los enums
+       técnicos (`impeccable detect` bajó de `18` a **`0`** defectos reales).
+     * **Paso 4 (`polish`):** Saldo con **ojito de privacidad (`$ •••••`)** en
+       Billetera, subvistas móviles y checkout con botón inline `"Cargar saldo"`,
+       chips `Azar +1 / +3 / +5` + debounce en tablero de 100 números, `loading="lazy"`
+       en feeds, debounce de buscador y `.drawer` fluido por GPU (`transform`).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * 23 tablas + **13 índices** en **Neon PostgreSQL** + `database.js`, `billetera.js`,
+       `sorteos.js` y frontend principal verificados y desplegados en Render (6 commits
+       consecutivos).
+     * `ROADMAP_2.0` privado actualizado (Fase 17 completada) y snapshot completo
+       guardado en bóveda local (`snapshot_2026-12-17_v3.4`).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Probar en vivo la nueva versión **V3.4** con testers reales (tablero de 100
+     números, billetera Negro+Dorado con ojito de privacidad, confirmaciones FinTech,
+     botón Atrás y Modo Claro) y avanzar con **Armado de CV, LinkedIn y Postulaciones**
+     cuando el usuario lo indique.
+
+================================================================================
