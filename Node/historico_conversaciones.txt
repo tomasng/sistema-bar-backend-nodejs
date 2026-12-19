@@ -1522,3 +1522,62 @@
      cuando el usuario lo indique.
 
 ================================================================================
+
+================================================================================
+FECHA: 18/12/2026
+TEMA: Galería Multi-Imagen + Lightbox Móvil/PC, Posnet QR Dinámico Anti-Estafas, Unificación Total a Íconos SVG Minimalistas y Cámaras a Pantalla Completa Nativa (V3.5)
+================================================================================
+1. Resumen de la Conversación:
+   - Usuario: Solicitó permitir cargar múltiples imágenes por publicación con
+     deslizamiento táctil, flechas translúcidas adaptativas y puntos indicadores,
+     quitar `Autorizar PC` de la Billetera para incorporar pago con QR, evitar que
+     las fotos se recorten en tarjetas y detalle, sumar zoom estilo marketplace
+     (hover en PC + tap expandible en celular), rediseñar el flujo QR al estilo
+     Posnet anti-estafas (monto fijado por el vendedor, símbolo QR minimalista
+     dorado en modo oscuro / negro en modo claro y botón `Cargar monto` aparte),
+     reemplazar todos los emojis del sistema por íconos minimalistas uniformes en
+     Apple/Android/PC y abrir las cámaras (QR y Facial KYC) a pantalla completa.
+   - Mr Charly: Explicó cada decisión técnica y, tras recibir permiso explícito
+     del usuario en cada etapa (`tenes mi permiso`), implementó y desplegó en el
+     entorno privado en la nube (8 commits sucesivos):
+     * **Galería Multi-Imagen + Fotos sin Recorte + Lightbox Móvil/PC:** soporte
+       para hasta 6 fotos por publicación (`imagenes_json` en PostgreSQL,
+       compresión en `<canvas>`, selector de portada), carrusel `scroll-snap` con
+       flechas frosted-glass y puntos expansibles, `object-fit: contain`, zoom
+       hover PC restringido únicamente a los píxeles reales de la foto (sin
+       activarse en márgenes vacíos ni flechas) y visor fullscreen limpio con
+       detección de tap táctil para iOS/Android (`touchstart`/`touchend`), botón
+       `Ampliar` clickeable y swipe entre fotos.
+     * **Posnet QR Dinámico Anti-Estafas (24 tablas + 14 índices):** nueva tabla
+       `ordenes_cobro_qr`, rutas `POST /api/billetera/qr-cobro`, `GET` de
+       consulta/polling y `POST .../pagar` ACID (`FOR UPDATE`, monto 100% tomado
+       desde BD), deep-link `/pagar`, traslado de `Autorizar PC` a Configuración,
+       fechas AR 24 hs legibles en movimientos y rediseño minimalista de Billetera
+       y pantalla QR (símbolo QR único dorado en oscuro / negro en claro + botón
+       `Cargar monto`, dejando Alias exclusivo para Transferencias).
+     * **Unificación SVG Multiplataforma + Fix de Perfil Móvil:** migración de
+       500+ emojis a SVGs de línea uniformes en HTML/JS, limpieza de `<option>` y
+       alertas, preservación de `innerHTML` en botones con estado de carga, y
+       grilla responsive `.ig-stats` para evitar recortes en iPhone.
+     * **Cámaras a Pantalla Completa Nativa (`100vw × 100dvh`):** visores
+       fullscreen con máscara de encuadre y soporte de safe-area para Escáner QR,
+       Verificación Facial KYC (app principal y captura móvil QR) y DNI Frente/Dorso,
+       más pulido final validado por el auditor de diseño (`Impeccable`).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * 24 tablas + 14 índices en **Neon PostgreSQL**, backend (`database.js`,
+       `billetera.js`, `sorteos.js`, `tienda.js`, servidor principal) y frontend
+       multiplataforma verificados y desplegados en Render.
+     * Hoja de ruta privada actualizada (Fase 18 — V3.5) y snapshot completo
+       respaldado en bóveda local (`snapshot_2026-12-18_v3.5`).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Probar en vivo desde celular la versión **V3.5** (cámaras fullscreen QR y
+     Facial, lightbox táctil, Posnet QR minimalista e iconografía SVG unificada)
+     y avanzar con **Armado de CV, LinkedIn y Postulaciones** cuando el usuario
+     lo indique.
+
+================================================================================

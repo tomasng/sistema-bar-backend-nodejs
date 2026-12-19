@@ -1737,3 +1737,46 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
         (`$ •••••`) en subvistas móviles y checkout con CTA directo `"Cargar saldo"`,
         `loading="lazy" decoding="async"` en imágenes del feed, debounce en buscador y
         animación de drawer por GPU (`transform: translateX`).
+
+
+
+23. Galerías Multi-Imagen Táctiles, Posnet QR Dinámico Anti-Estafas, Unificación SVG Multiplataforma y Cámaras a Pantalla Completa Nativa (`100dvh`):
+    - **Galerías Multi-Imagen + Carrusel `scroll-snap` + Lightbox Compatible con iOS Safari**:
+      * Para almacenar múltiples fotografías por publicación sin multiplicar consultas, se
+        guarda un arreglo JSON normalizado (`imagenes_json`, tope 6 imágenes comprimidas en
+        cliente con `<canvas>` a `860px / 0.76`) manteniendo la foto #1 como portada.
+      * Usar `object-fit: contain` en tarjetas y detalle evita recortar productos; cuando se
+        implementa zoom hover en PC sobre `object-fit: contain`, es fundamental calcular el
+        rectángulo real renderizado (`naturalWidth / naturalHeight` vs. caja del elemento)
+        para que el zoom solo se active sobre los píxeles de la foto y nunca sobre barras
+        vacías ni al pasar por las flechas `<`/`>`.
+      * **Trampa clásica de iOS Safari en carruseles:** un `<div>` con `onclick` y
+        `cursor: zoom-in` dentro de un contenedor `overflow-x: auto; scroll-snap-type: x mandatory`
+        suele no disparar `click` en iPhone. La solución confiable es detectar taps reales con
+        `touchstart`/`touchend` (distancia `< 12px` y `< 450ms`), ofrecer un `<button>` real
+        para ampliar y soportar swipe horizontal también dentro del visor fullscreen (`100dvh`).
+    - **Arquitectura Posnet QR Dinámico Anti-Estafas (Monto Fijado en Servidor)**:
+      * Si el comprador pudiera escribir el monto al escanear un QR estático, queda abierta
+        la puerta a errores o fraudes en mostrador. El patrón seguro tipo Posnet crea primero
+        una **orden de cobro de un solo uso** en PostgreSQL (`ordenes_cobro_qr`, con expiración
+        de 15 minutos y código `QRC-XXXXXXXX`) donde solo el vendedor fija el importe.
+      * Al confirmar el pago (`POST .../qr-cobro/:codigo/pagar`), la transacción ACID con
+        `SELECT ... FOR UPDATE` toma el `monto` **exclusivamente desde la base de datos**
+        (ignorando cualquier valor enviado desde el cliente), verifica estado `'PENDIENTE'` y
+        vencimiento, transfiere el saldo y marca la orden como `'PAGADA'`, mientras el
+        vendedor recibe confirmación en vivo por polling.
+    - **Unificación Total de Emojis de Sistema a Íconos SVG de Línea**:
+      * Los emojis Unicode se renderizan con estilos y colores completamente distintos entre
+        Apple iOS, Android y Windows. Reemplazarlos por trazos vectoriales `<svg>` uniformes
+        (`stroke="currentColor" fill="none" stroke-width="1.9"`) y limpiar los `<option>`
+        nativos garantiza una interfaz coherente en todos los dispositivos.
+      * Al usar helpers que bloquean botones durante operaciones asíncronas, guardar y
+        restaurar `btnEl.innerHTML` (en lugar de `textContent`) evita borrar el ícono SVG al
+        finalizar la petición; además, los tokens CSS (`--qr-ico-fg`) permiten adaptar el
+        símbolo principal por tema (dorado en modo oscuro, negro en modo claro).
+    - **Cámaras a Pantalla Completa Nativa (`100vw × 100dvh` + `env(safe-area-inset-*)`)**:
+      * Abrir `getUserMedia` en un overlay `position: fixed; inset: 0; height: 100dvh` con
+        `<video>` en `object-fit: cover` (espejado `scaleX(-1)` para cámara frontal KYC),
+        máscara de encuadre (`box-shadow: 0 0 0 9999px rgba(0,0,0,0.58)`), retícula acorde al
+        flujo (cuadrado QR, óvalo facial o rectángulo DNI 1.586:1), bloqueo temporal del
+        scroll del `body` y botón `✕` respetando el notch brinda experiencia de app nativa.
