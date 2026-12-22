@@ -1581,3 +1581,58 @@ TEMA: Galería Multi-Imagen + Lightbox Móvil/PC, Posnet QR Dinámico Anti-Estaf
      lo indique.
 
 ================================================================================
+
+================================================================================
+FECHA: 20/12/2026 — 22/12/2026
+TEMA: Primer Sorteo Real End-to-End, Hotfix SVG, Sistema Escrow de Entrega en 2 Pasos + Inconveniente + Mediación, Marco Normativo y Modelos de Monetización (V3.6)
+================================================================================
+1. Resumen de la Conversación:
+   - Usuario (19–20/12): Consultó sobre limpieza segura de espacio en disco en
+     Windows (Prefetch, `%temp%`, Liberador de espacio, Programas instalados,
+     System32 y Almacenamiento) y reportó una captura de un tester donde el botón
+     de carga de saldo mostraba código `<svg>` crudo al cambiar el monto.
+   - Mr Charly (20/12): Auditó el archivo completo, corrigió los 4 casos donde
+     `.textContent` o `prompt()` recibían etiquetas `<svg>` (pasando los 3 botones
+     dinámicos a `.innerHTML` con `escapeHTML` y limpiando el diálogo de reporte)
+     y desplegó el hotfix en producción.
+   - Usuario (21/12): Confirmó con éxito la ejecución del **primer sorteo real
+     end-to-end en producción** (cierre automático puntual en hora AR, campana,
+     chat de entrega, liberación Escrow, suma de estrella y salida del feed), y
+     detectó una mejora crítica de UX: evitar que el comprador libere el pago por
+     error apenas contesta el chat, contemplar inconvenientes de recepción sin
+     meter terceros de transporte y cubrir mediación si el comprador no confirma.
+   - Mr Charly (21/12): Diseñó y, con permiso explícito (`tenes mi permiso`),
+     implementó el **Flujo de Entrega Escrow en 2 Pasos + Inconveniente +
+     Mediación** (`COORDINANDO` → `EN_ENTREGA` → `INCONVENIENTE` / `EN_MEDIACION`
+     → `ENTREGADO`) en base de datos, chat, endpoints de confirmación con blindaje
+     server-side, interfaz en vivo dentro del Chat/Historial y arbitraje
+     enriquecido + contraste WCAG AA en el panel `/admin`.
+   - Usuario (21–22/12): Solicitó investigar el marco legal vigente en Argentina
+     sobre rifas/sorteos, licencias provinciales, viabilidad de monedas/tokens y
+     cómo estructurar una propuesta tecnológica para Loterías provinciales, 3
+     variantes de modelos de ganancias propias diferenciadas y una hoja de ruta de
+     transición de Beta a producción oficial.
+   - Mr Charly (21–22/12): Investigó normativa vigente (Art. 301 bis CP, leyes
+     provinciales de Lotería, Decreto 274/2019), explicó por qué los tokens no
+     eluden la regulación y redactó la documentación privada estratégica completa
+     (propuesta GovTech en 2 fases, 3 modelos de monetización comparados y plan
+     maestro de transición a producción oficial).
+
+2. Archivos Actualizados en la Sesión:
+   - Entorno privado (excluido de Git público y desplegado desde repo privado
+     independiente en Render.com) + Bóveda de Backups Privados:
+     * Backend (`database.js`, `chat.js`, `sorteos.js`, `tienda.js`, `seguridad.js`,
+       `admin.js`) y frontend (`app` principal + panel `/admin`) desplegados en
+       Render (3 commits: hotfix SVG, Escrow 2 pasos + Mediación y contraste AA).
+     * Hoja de ruta privada actualizada (Fase 19 — V3.6), carpeta estratégica
+       privada creada (excluida de deploy en `.gitignore`) y snapshot completo
+       respaldado en bóveda local (`snapshot_2026-12-22_v3.6`).
+   - Node/historico_conversaciones.txt, Node/resumen_aprendizaje.txt y ROADMAP.md.
+
+3. Próximo Objetivo Acordado:
+   - Probar en vivo el nuevo flujo **Escrow en 2 pasos + Mediación (V3.6)**,
+     avanzar en el plan de transición hacia producción oficial (propiedad
+     intelectual, asesoramiento legal/contable y demo) y/o encarar **Armado de
+     CV, LinkedIn y Postulaciones** cuando el usuario lo indique.
+
+================================================================================

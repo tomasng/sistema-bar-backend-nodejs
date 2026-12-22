@@ -1780,3 +1780,40 @@ concurrencia (sin colisiones entre usuarios) y velocidad extrema (milisegundos c
         máscara de encuadre (`box-shadow: 0 0 0 9999px rgba(0,0,0,0.58)`), retícula acorde al
         flujo (cuadrado QR, óvalo facial o rectángulo DNI 1.586:1), bloqueo temporal del
         scroll del `body` y botón `✕` respetando el notch brinda experiencia de app nativa.
+
+
+
+24. Máquina de Estados Escrow en 2 Pasos + Mediación, Renderizado Seguro `innerHTML` vs. `textContent`, y Arquitectura Regulatoria / Unit Economics FinTech:
+    - **Renderizado Seguro de Íconos SVG Dinámicos (`textContent` vs. `innerHTML`):**
+      * Al migrar etiquetas con emojis a trazos `<svg>`, cualquier actualización dinámica en JS
+        que siga usando `.textContent = ...` imprimirá literalmente el código `<svg ...>` como
+        texto visible en el botón. Siempre debe pasarse a `.innerHTML` combinando los SVGs
+        internos con `escapeHTML()` para cualquier dato ingresado por usuarios (y nunca inyectar
+        etiquetas `<svg>` dentro de cuadros nativos `prompt()`, `alert()` o `confirm()`).
+    - **Máquina de Estados de Entrega Escrow en 2 Pasos (Sin Involucrar Terceros de Logística):**
+      * Habilitar el botón de liberación de fondos desde el minuto cero provoca liberaciones
+        accidentales antes de recibir el producto físico; por otro lado, exigir un PIN de entrega
+        presencial falla cuando interviene un correo o transporte externo sin acceso a la app.
+      * Patrón robusto de 2 pasos respaldado en base de datos y servidor:
+        1. `COORDINANDO`: el comprador solo accede al chat privado; el backend rechaza con `400`
+           cualquier intento de liberar Escrow.
+        2. `EN_ENTREGA`: el vendedor marca modalidad (*En persona* o *Envío por transporte* +
+           tracking/nota opcional), dejando constancia automática en el chat y recién habilitando
+           al comprador los botones `Ya lo recibí (Liberar pago)` y `Tuve un inconveniente`.
+        3. `INCONVENIENTE`: el comprador pausa la liberación registrando el motivo para reprogramar
+           mientras los fondos siguen congelados en Escrow.
+        4. `EN_MEDIACION`: tanto comprador (si no recibe) como vendedor (si entregó y el comprador
+           no confirma) pueden congelar la operación y abrir caso automático en `/admin` para
+           resolución ACID (`LIBERAR_ESCROW`, `REEMBOLSAR_ESCROW` o `DESESTIMAR` destrabando a
+           `COORDINANDO`).
+    - **Marco Legal, Unit Economics y Separación de Fondos (Split Payment en PSP):**
+      * En Argentina, la normativa de sorteos pagos depende de las Loterías provinciales y del
+        Art. 301 bis del Código Penal (usar monedas internas/tokens comprables con pesos no elude
+        el criterio de realidad económica), mientras que las promociones comerciales se rigen por
+        el Decreto 274/2019 (Art. 14: "Sin obligación de compra").
+      * A nivel financiero y de modelos de monetización SaaS/GovTech se compararon 3 esquemas
+        independientes mediante **Split automático en PSP regulado** (sin mezclar fondos propios
+        con custodia Escrow ni canon estatal): (1) Suscripción mensual por niveles con `0%`
+        comisión, (2) Fee tecnológico escalonado por operación o cargo de servicio al comprador
+        (`$0/mes`), y (3) Híbrido Freemium (`$0/mes` para entrar + planes mensuales que reducen
+        el fee variable).
